@@ -50,7 +50,7 @@ def _make_synthetic_signature(n_genes: int = 180, n_types: int = 5, seed: int = 
 
 
 def test_version_and_builtin_signatures_inventory():
-    assert __version__ == "0.8.0"
+    assert __version__ == "0.9.0"
     df = list_signatures()
     assert len(df) == 15
     assert bool(df["has_variance"].all())

@@ -53,11 +53,19 @@ from .purify import (
     test_celltype_de,
 )
 from .signature import SignatureBuilder, SignatureResult
+from .states import (
+    COMPOSITE_LINEAGES,
+    DEFAULT_STATE_MODULES,
+    CellStateResult,
+    StateModule,
+    list_state_modules,
+    overlay_cell_states,
+)
 
 try:
     __version__ = _pkg_version("phylodeconv")
 except _PackageNotFoundError:  # pragma: no cover - uninstalled source tree fallback
-    __version__ = "0.8.0"
+    __version__ = "0.9.0"
 
 __all__ = [
     "__version__",
@@ -78,6 +86,12 @@ __all__ = [
     "phylogenetic_weights",
     "SignatureBuilder",
     "SignatureResult",
+    "StateModule",
+    "CellStateResult",
+    "COMPOSITE_LINEAGES",
+    "DEFAULT_STATE_MODULES",
+    "list_state_modules",
+    "overlay_cell_states",
     "NuSVRDeconvolver",
     "NNLSDeconvolver",
     "DWLSDeconvolver",

@@ -26,6 +26,7 @@ from .panther_fetch import (
 from .phylo import PhyloDeconvolver
 from .purify import purify_expression
 from .signature import SignatureBuilder
+from .states import overlay_cell_states
 
 _SOLVER_ALIASES = {
     "nu-svr": "nu-svr",
@@ -385,6 +386,18 @@ def _run_command(args: argparse.Namespace) -> int:
             phylo_res.summary_stats.to_csv(args.output_stats, sep="\t")
         if args.output_sd and phylo_res.fractions_sd is not None:
             phylo_res.fractions_sd.to_csv(args.output_sd, sep="\t")
+        if getattr(args, "output_states", None):
+            st_res = overlay_cell_states(
+                phylo_res,
+                bulk,
+                target_species=tgt,
+                already_human_orthologs=already_mapped,
+                allow_symbol_match=True,
+                platform=args.platform,
+            )
+            st_out = st_res.scores_stabilized.copy()
+            st_out.index.name = "sample"
+            st_out.to_csv(args.output_states, sep="\t")
         n_bad = _emit_fit_summary(phylo_res.summary_stats)
         if phylo_res.excluded_inverted_markers:
             print(f"Excluded cross-species inverted markers: {phylo_res.excluded_inverted_markers}", file=sys.stderr)
@@ -431,6 +444,58 @@ def _run_command(args: argparse.Namespace) -> int:
             f"Purified {res_p.group_gep.shape[0]} genes x {res_p.group_gep.shape[1]} cell types "
             f"(method={res_p.method}, cond={res_p.condition_number:.2f}, "
             f"identifiable={n_id}/{len(res_p.collinearity)}) -> {args.output}"
+        )
+        return 0
+
+    if args.command == "overlay-states":
+        bulk = _read_table(args.bulk)
+        props = _read_table(args.proportions)
+        stat_cols = {
+            "pearson_r", "raw_pearson_r", "fit_r", "linear_fit_r", "rmse", "p_value",
+            "abs_score", "best_nu", "n_overlap", "coverage_expr_frac", "fit_ok", "fit_flag",
+            "granulocyte_gate",
+        }
+        props = props[[c for c in props.columns if c not in stat_cols]]
+
+        group_labels = None
+        contrast_pair = None
+        if args.groups:
+            gdf = _read_table(args.groups)
+            gcol = args.group_col if args.group_col in gdf.columns else gdf.columns[0]
+            group_labels = gdf[gcol]
+        if args.contrast:
+            parts = [p.strip() for p in args.contrast.split(",") if p.strip()]
+            if len(parts) != 2:
+                raise CLIError("--contrast must be two comma-separated group names: GROUP_A,GROUP_B")
+            contrast_pair = (parts[0], parts[1])
+
+        st_res = overlay_cell_states(
+            props,
+            bulk,
+            target_species=args.species,
+            already_human_orthologs=args.already_human_orthologs,
+            min_fraction=args.min_fraction,
+            min_markers=args.min_markers,
+            mask_low_abundance=not args.no_mask_low_abundance,
+            platform=args.platform,
+            group_labels=group_labels,
+            contrast=contrast_pair,
+        )
+        out_df = (st_res.scores_stabilized if args.stabilized else st_res.scores).copy()
+        out_df.index.name = "sample"
+        out_df.to_csv(args.output, sep="\t")
+        if args.output_confidence:
+            cdf = st_res.confidence.copy()
+            cdf.index.name = "sample"
+            cdf.to_csv(args.output_confidence, sep="\t")
+        if args.output_summary:
+            st_res.module_summary.to_csv(args.output_summary, sep="\t", index=False)
+        if args.output_contrast and st_res.contrast_results is not None:
+            st_res.contrast_results.to_csv(args.output_contrast, sep="\t", index=False)
+        n_scored = int((st_res.module_summary["n_detected"] >= args.min_markers).sum())
+        print(
+            f"Overlaid {n_scored}/{len(st_res.module_summary)} immune state modules across "
+            f"{out_df.shape[0]} samples (species={st_res.diagnostics['target_species']}) -> {args.output}"
         )
         return 0
 
@@ -550,6 +615,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_phy.add_argument("--output", required=True, help="Output TSV path for predicted fractions.")
     p_phy.add_argument("--output-stats", default=None, help="Optional TSV path for per-sample summary stats.")
     p_phy.add_argument("--output-sd", default=None, help="Optional TSV path for cross-species fraction SDs.")
+    p_phy.add_argument("--output-states", default=None, help="Optional TSV path for composition-adjusted immune cell-state scores.")
 
     # purify
     p_pur = sub.add_parser("purify", parents=[debug_parent], help="Purify cell-type-specific gene expression profiles (GEPs) from bulk + proportions.")
@@ -561,6 +627,29 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_pur.add_argument("--output", required=True, help="Output TSV path for group-level purified GEP (genes x cell_types).")
     p_pur.add_argument("--output-collinearity", default=None, help="Optional TSV path for per-cell-type VIF / identifiability diagnostics.")
     p_pur.add_argument("--sample-gep-dir", default=None, help="Optional directory to write per-cell-type sample-level GEP TSVs.")
+
+    # overlay-states
+    p_st = sub.add_parser(
+        "overlay-states",
+        parents=[debug_parent],
+        help="Overlay composition-adjusted functional cell-state scores (activation, exhaustion, etc.) onto phylodeconv fractions.",
+    )
+    p_st.add_argument("--bulk", required=True, help="Bulk expression CSV/TSV (genes x samples).")
+    p_st.add_argument("--proportions", required=True, help="Deconvolved cell-type fractions CSV/TSV (samples x cell_types).")
+    p_st.add_argument("--species", default="human", help="Target species for ortholog mapping (default: human).")
+    p_st.add_argument("--already-human-orthologs", action="store_true", help="Skip species->human ortholog mapping.")
+    p_st.add_argument("--min-fraction", type=float, default=0.03, help="Abundance floor for high-confidence lineage state scoring (default: 0.03).")
+    p_st.add_argument("--min-markers", type=int, default=3, help="Minimum detected conserved markers per module (default: 3).")
+    p_st.add_argument("--platform", choices=["auto", "rnaseq", "microarray"], default="auto")
+    p_st.add_argument("--stabilized", action="store_true", help="Write parent-lineage rollup stabilized scores instead of low-abundance-masked strict scores.")
+    p_st.add_argument("--no-mask-low-abundance", action="store_true", help="Do not mask low-abundance samples to NaN in strict scores.")
+    p_st.add_argument("--groups", default=None, help="Optional sample metadata CSV/TSV (index=sample) for Tier 2 condition-contrast testing.")
+    p_st.add_argument("--group-col", default="group", help="Column name in --groups table containing condition labels (default: group).")
+    p_st.add_argument("--contrast", default=None, help="Comma-separated GROUP_A,GROUP_B contrast (group_a minus group_b).")
+    p_st.add_argument("--output", required=True, help="Output TSV path for per-sample state scores.")
+    p_st.add_argument("--output-confidence", default=None, help="Optional TSV path for per-sample abundance-gate confidence flags.")
+    p_st.add_argument("--output-summary", default=None, help="Optional TSV path for module coverage and cohort summary.")
+    p_st.add_argument("--output-contrast", default=None, help="Optional TSV path for Tier 2 condition-contrast statistics.")
 
     # map-orthologs
     p_map = sub.add_parser("map-orthologs", parents=[debug_parent], help="Map a bulk expression matrix to human 1:1 ortholog symbols.")

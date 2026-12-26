@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phylodeconv"
-version = "0.8.0"
+version = "0.9.0"
 description = "Estimate circulating immune cell fractions from bulk RNA-seq across 11 vertebrate species with cell-size calibration and phylogenetic reconciliation"
 readme = "README.md"
 license = "MIT"

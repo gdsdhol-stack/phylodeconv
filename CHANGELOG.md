@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 (2026-12-26)
+
+Adds a two-tier, composition-adjusted **Immune Cell-State Overlay** (`phylodeconv.states`) directly on top of fixed `phylodeconv` lineage fractions so users can infer functional immune states (exhaustion, activation, cytotoxicity, myeloid M1/M2 polarization, granulocyte activation, interferon response, and proliferation) without altering validated Stage 1 proportions.
+
+### New Cell-State Overlay (`phylodeconv.states`)
+- **Tier 1 Single-Sample Composition-Adjusted Scoring (`overlay_cell_states`):** Computes per-cell module expression as `log2(CPM / max(f_mRNA, floor) + 1.0)` using `PhyloDeconvResult.raw_mrna_fractions` (or exported fraction tables) before adding the pseudocount, achieving zero compositional drift (`0.000000 log2` vs `+3.0484 log2` naive bulk drift across a 9x T-cell abundance sweep) and recovering `+1.9946 log2` under a confounded 4x intrinsic induction paired with 4.5x T-cell depletion (where naive bulk returns the wrong sign `-0.1679 log2`).
+- **Abundance-Floor Safety & Scale-Consistent Stabilization:** Masks strict per-cell `scores` to `NaN` when a sample's target lineage falls below `min_fraction=0.03` (flagging `low_abundance` / `low_abundance_rollup` in `confidence`) while preserving continuous floor-clamped `scores_stabilized` without mid-column denominator jumps.
+- **10 Ortholog-Audited, Whole-Blood Lineage-Pure Modules (`DEFAULT_STATE_MODULES`, 84 disjoint markers):** Audited for cross-species 1:1 mammalian orthology (`vertebrate_orthologs_ncbi.tsv.gz`) and whole-blood CBC lineage purity (`GSE253782`, `n=77`), excluding paralog-prone human-only genes (`GZMB`, `CCL3`, `S100A12`, `FCGR3B`, `CXCR1`, `IFIT1`, `OAS1`) and neutrophil/monocyte-bleed markers (`SELL`, `ENTPD1`, `FOS`, `JUN`, `CST7`, `HAVCR2`, `TNFRSF9`). Supports user-defined `custom_modules`.
+- **Tier 2 Cohort State Testing (`group_labels`, `contrast`):** Pairs Welch and Mann-Whitney BH-FDR tests on Tier 1 scores with a 4-parameter heteroscedasticity-robust (HC3) TOAST/CeDAR-style interaction regression controlling for both target-lineage and background compositional shifts.
+- **Cross-Species Whole-Blood Validation:**
+  - Human surgical whole blood (`GSE253782`, Day 1 `n=18` vs PRE `n=21` unique patients): Dual-tier confirmation (Welch FDR `< 0.05` and concordant interaction FDR `< 0.05`) of **Granulocyte activation** (`+0.54 log2`, Welch FDR `0.0058`, interaction FDR `0.0399` vs abundance-inflated naive `+1.25 log2`) and **Cytotoxicity suppression** (`-0.97 log2`, Welch FDR `0.0237`, interaction FDR `0.0333`), alongside **Myeloid regulatory M2** (`+1.48 log2`, Welch FDR `2.32e-9`) and **Interferon / ISG** (`-1.29 log2`, Welch FDR `2.19e-4`); automatically gates `12/18` severely lymphopenic Day 1 samples below the 3% T-cell floor.
+  - Canine immune-challenge whole blood (`ZT135292`, `Post_Inj2` `n=10` vs `Baseline_Inj0` `n=10`): Maps `75/84` conserved 1:1 dog ortholog markers across all 10 modules, surfacing nominal post-challenge **Cytotoxicity** (`+1.37 log2`, `p=0.0094`), **T activation** (`+0.89 log2`, `p=0.0180`), **Proliferation** (`+0.71 log2`, `p=0.0191`), and concordant **T naive/memory** reduction (`-0.39 log2`, `p=0.0415`, interaction `p=0.0378`) while identifying a naive `+0.72 log2` B-lineage rise as compositional (`+0.12 log2`, `p=0.887`).
+- **CLI Integration:** Added standalone `phylodeconv overlay-states` subcommand and one-pass `--output-states` flag on `phylodeconv phylo-deconvolve`.
+
 ## 0.8.0 (2026-12-25)
 
 Major accuracy, cross-species whole-blood calibration, and scope-expansion release integrating all verified v0.7.0 blood/PBMC fixes alongside four opt-in modules closing the remaining CIBERSORTx scope gaps (TME unknown calibration, 17-subset human hierarchy, microarray auto-detection/B-mode/reference calibration, and cell-type expression purification + DE).

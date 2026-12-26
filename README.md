@@ -1,4 +1,4 @@
-# phylodeconv (v0.8.0)
+# phylodeconv (v0.9.0)
 
 **Estimate circulating immune cell fractions directly from bulk RNA-seq across 11 vertebrate species—built for species where flow-cytometry antibodies are scarce or expensive and single-cell RNA-seq is too costly for large cohorts.**
 
@@ -10,6 +10,7 @@ Measuring white blood cell composition (neutrophils/granulocytes, lymphocytes, m
 - **Automatic whole-blood vs. PBMC gating:** A conserved 15-marker upper-quartile (`q75`) granulocyte gate separates whole blood from gradient-purified PBMCs without per-species tuning, paired with selective cross-species `q95` spike capping.
 - **Phylogenetic cross-species transfer across 11 vertebrates:** Built on 39 audited healthy/SPF donors (230,986 immune cells across 7 vertebrate single-cell atlases: human, mouse, dog, swine, cattle, horse, chicken) plus strict 1:1 ortholog transfer to 4 additional zero-shot mammals (Syrian hamster, guinea pig, goat, sheep) and an opt-in 3-tier PANTHER protein-family fallback (`phylodeconv fetch-panther-map`).
 - **Four solvers & four opt-in extensions:** Stability-tuned `DWLSDeconvolver`, primal linear `NuSVRDeconvolver`, cross-subject `MuSiCDeconvolver`, and NB-weighted `NNLSDeconvolver`, plus opt-in non-immune TME purity (`tme_mode=True`), parent-constrained 17-subset human PBMCs (`human_fine17`), automatic microarray detection and Harp-style calibration, and empirical-Bayes cell-type expression purification.
+- **Functional cell-state overlay (`overlay_cell_states`, new in v0.9.0):** Infers per-cell functional immune states (T-cell exhaustion, T-cell activation, naive/memory T, cytotoxicity, B-cell/plasma activation, myeloid M1/M2 polarization, granulocyte activation, interferon ISG, and proliferation) directly on top of fixed Stage 1 fractions across 10 ortholog-audited, whole-blood lineage-pure panels, with `3%` abundance-floor safety gating and Tier 2 condition-contrast testing (`Welch`/`Mann-Whitney` + 4-parameter HC3 interaction regression).
 
 > **Important operational guidance:**
 > - **Mammalian targets:** Pass the 6-mammal reference panel (`human`, `mouse`, `swine`, `dog`, `horse`, `cattle`) and exclude `chicken`, whose nucleated `Thrombocyte` signature can absorb platelet transcripts in mammalian PBMCs.
@@ -25,7 +26,7 @@ pip install git+https://github.com/gdsdhol-stack/phylodeconv.git
 
 ### From Release Wheel (`.whl`, self-contained with all built-in references)
 ```bash
-pip install phylodeconv-0.8.0-py3-none-any.whl
+pip install phylodeconv-0.9.0-py3-none-any.whl
 ```
 
 ### From Source
@@ -67,6 +68,12 @@ phylo = PhyloDeconvolver(
 res = phylo.deconvolve(bulk_cpm, target_species="dog", tissue="auto")
 print(res.fractions.head())   # Calibrated cell-count fractions (sum to 1.0)
 print(res.stats.head())       # Fit-quality diagnostics (fit_r, coverage, fit_ok)
+
+# 4. Overlay functional immune cell states (activation, exhaustion, M1/M2, cytotoxicity, ISG)
+from phylodeconv import overlay_cell_states
+states = overlay_cell_states(res, bulk_cpm, target_species="dog")
+print(states.scores.head())      # Composition-adjusted per-cell log2(CPM/f_mRNA + 1)
+print(states.confidence.head())  # 'high' vs 'low_abundance_rollup' (< 3% floor)
 ```
 
 ## Command-Line Interface
@@ -79,7 +86,8 @@ phylodeconv list-references
 phylodeconv manifest
 phylodeconv manifest --donors
 phylodeconv deconvolve --bulk dog_blood.tsv --species dog --solver dwls --normalize-cpm --strict-fit --output dog_out.tsv
-phylodeconv phylo-deconvolve --bulk hamster_blood.tsv --target-species hamster --mode phylo_weighted --lineage-mode hierarchical --normalize-cpm --output hamster_out.tsv --output-stats hamster_stats.tsv
+phylodeconv phylo-deconvolve --bulk hamster_blood.tsv --target-species hamster --mode phylo_weighted --lineage-mode hierarchical --normalize-cpm --output hamster_out.tsv --output-stats hamster_stats.tsv --output-states hamster_states.tsv
+phylodeconv overlay-states --fractions hamster_out.tsv --bulk hamster_blood.tsv --target-species hamster --output hamster_states.tsv
 phylodeconv fetch-panther-map   # optional: download PANTHER v20.0 protein-family map on demand
 ```
 
