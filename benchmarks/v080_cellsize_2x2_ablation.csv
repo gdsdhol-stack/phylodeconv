@@ -1,0 +1,139 @@
+cohort,subset,ref_source,method,calibration,lineage,n,mean_pct,sd_pct,median_pct,ref_low_pct,ref_high_pct,mean_in_ref,pct_samples_in_ref,abs_dist_outside_pp
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,raw_mrna,Granulocyte,15,19.33,6.14,19.11,46.0,81.0,False,0.0,26.67
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,raw_mrna,Lymphocyte,15,58.72,6.75,60.54,18.0,52.0,False,26.7,6.72
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,raw_mrna,Monocyte,15,17.75,3.76,18.45,3.0,10.0,False,0.0,7.75
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,raw_mrna,Granulocyte,16,19.35,5.93,19.32,46.0,81.0,False,0.0,26.65
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,raw_mrna,Lymphocyte,16,58.6,6.54,58.72,18.0,52.0,False,25.0,6.6
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,raw_mrna,Monocyte,16,18.07,3.85,18.68,3.0,10.0,False,0.0,8.07
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col,Granulocyte,15,45.58,9.88,46.51,46.0,81.0,False,53.3,0.42
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col,Lymphocyte,15,43.21,8.84,43.77,18.0,52.0,True,73.3,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col,Monocyte,15,8.66,2.17,8.63,3.0,10.0,True,60.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col,Granulocyte,16,45.7,9.56,46.57,46.0,81.0,False,56.2,0.3
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col,Lymphocyte,16,43.09,8.55,42.51,18.0,52.0,True,75.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col,Monocyte,16,8.81,2.18,9.26,3.0,10.0,True,56.2,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col_mast03,Granulocyte,15,44.12,9.83,44.2,46.0,81.0,False,40.0,1.88
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col_mast03,Lymphocyte,15,41.75,8.41,42.13,18.0,52.0,True,80.0,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col_mast03,Monocyte,15,8.39,2.16,8.09,3.0,10.0,True,66.7,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col_mast03,Granulocyte,16,44.33,9.53,44.49,46.0,81.0,False,43.8,1.67
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col_mast03,Lymphocyte,16,41.72,8.12,41.7,18.0,52.0,True,81.2,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_22col_mast03,Monocyte,16,8.55,2.19,8.9,3.0,10.0,True,62.5,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_3lin,Granulocyte,15,46.75,9.99,48.12,46.0,81.0,True,53.3,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_3lin,Lymphocyte,15,44.37,9.2,45.28,18.0,52.0,True,73.3,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_3lin,Monocyte,15,8.88,2.2,9.02,3.0,10.0,True,53.3,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_3lin,Granulocyte,16,46.8,9.65,47.82,46.0,81.0,True,56.2,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_3lin,Lymphocyte,16,44.18,8.92,43.33,18.0,52.0,True,75.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,CIBERSORTx_LM22,per_sample_size_corr_3lin,Monocyte,16,9.02,2.2,9.53,3.0,10.0,True,50.0,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_DWLS,raw_mrna,Granulocyte,15,35.38,9.09,36.05,46.0,81.0,False,13.3,10.62
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_DWLS,raw_mrna,Lymphocyte,15,45.68,9.92,47.64,18.0,52.0,True,66.7,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_DWLS,raw_mrna,Monocyte,15,17.03,5.22,16.61,3.0,10.0,False,6.7,7.03
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_DWLS,raw_mrna,Granulocyte,16,35.74,8.89,37.58,46.0,81.0,False,12.5,10.26
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_DWLS,raw_mrna,Lymphocyte,16,45.23,9.75,45.08,18.0,52.0,True,68.8,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_DWLS,raw_mrna,Monocyte,16,17.18,5.08,16.97,3.0,10.0,False,6.2,7.18
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_DWLS,calibrated,Granulocyte,15,65.85,9.64,67.25,46.0,81.0,True,100.0,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_DWLS,calibrated,Lymphocyte,15,26.85,8.93,26.66,18.0,52.0,True,80.0,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_DWLS,calibrated,Monocyte,15,6.55,2.16,6.09,3.0,10.0,True,93.3,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_DWLS,calibrated,Granulocyte,16,66.26,9.45,69.38,46.0,81.0,True,100.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_DWLS,calibrated,Lymphocyte,16,26.45,8.78,24.58,18.0,52.0,True,81.2,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_DWLS,calibrated,Monocyte,16,6.56,2.09,6.16,3.0,10.0,True,93.8,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_NuSVR,raw_mrna,Granulocyte,15,39.57,12.73,35.46,46.0,81.0,False,40.0,6.43
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_NuSVR,raw_mrna,Lymphocyte,15,37.9,14.85,38.58,18.0,52.0,True,80.0,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_NuSVR,raw_mrna,Monocyte,15,21.25,6.06,20.7,3.0,10.0,False,0.0,11.25
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_NuSVR,raw_mrna,Granulocyte,16,39.56,12.3,37.39,46.0,81.0,False,37.5,6.44
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_NuSVR,raw_mrna,Lymphocyte,16,37.45,14.47,34.96,18.0,52.0,True,81.2,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_NuSVR,raw_mrna,Monocyte,16,21.7,6.13,20.92,3.0,10.0,False,0.0,11.7
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_NuSVR,calibrated,Granulocyte,15,69.53,12.68,66.94,46.0,81.0,True,73.3,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_NuSVR,calibrated,Lymphocyte,15,22.17,12.19,22.68,18.0,52.0,True,53.3,0.0
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,phylodeconv_NuSVR,calibrated,Monocyte,15,7.81,2.38,7.4,3.0,10.0,True,80.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_NuSVR,calibrated,Granulocyte,16,69.7,12.27,69.54,46.0,81.0,True,75.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_NuSVR,calibrated,Lymphocyte,16,21.84,11.85,19.75,18.0,52.0,True,50.0,0.0
+GSE231409_Human_WB,All_Uninf_Adult_n16,NCBI NBK615342,phylodeconv_NuSVR,calibrated,Monocyte,16,7.98,2.4,7.66,3.0,10.0,True,75.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,CIBERSORTx_CustomDog,raw_mrna,Granulocyte,20,32.84,8.01,31.1,58.0,90.0,False,0.0,25.16
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,CIBERSORTx_CustomDog,raw_mrna,Lymphocyte,20,35.65,4.48,36.46,8.0,21.0,False,0.0,14.65
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,CIBERSORTx_CustomDog,raw_mrna,Monocyte,20,19.58,4.31,19.78,2.0,10.0,False,0.0,9.58
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,CIBERSORTx_CustomDog,per_sample_size_corr,Granulocyte,20,65.08,7.13,63.9,58.0,90.0,True,85.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,CIBERSORTx_CustomDog,per_sample_size_corr,Lymphocyte,20,21.93,4.39,22.25,8.0,21.0,False,25.0,0.93
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,CIBERSORTx_CustomDog,per_sample_size_corr,Monocyte,20,8.1,2.44,8.27,2.0,10.0,True,85.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_DWLS,raw_mrna,Granulocyte,20,36.47,10.86,34.19,58.0,90.0,False,0.0,21.53
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_DWLS,raw_mrna,Lymphocyte,20,40.87,8.77,39.46,8.0,21.0,False,0.0,19.87
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_DWLS,raw_mrna,Monocyte,20,18.54,6.47,17.82,2.0,10.0,False,10.0,8.54
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_DWLS,calibrated,Granulocyte,20,67.0,10.73,66.01,58.0,90.0,True,90.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_DWLS,calibrated,Lymphocyte,20,24.09,8.82,23.51,8.0,21.0,False,30.0,3.09
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_DWLS,calibrated,Monocyte,20,7.27,3.23,6.33,2.0,10.0,True,85.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_NuSVR,raw_mrna,Granulocyte,20,49.9,10.25,50.05,58.0,90.0,False,20.0,8.1
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_NuSVR,raw_mrna,Lymphocyte,20,34.52,7.71,34.83,8.0,21.0,False,5.0,13.52
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_NuSVR,raw_mrna,Monocyte,20,14.4,4.66,14.34,2.0,10.0,False,15.0,4.4
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_NuSVR,calibrated,Granulocyte,20,77.99,6.68,78.47,58.0,90.0,True,100.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_NuSVR,calibrated,Lymphocyte,20,16.89,5.25,16.81,8.0,21.0,True,75.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,phylodeconv_NuSVR,calibrated,Monocyte,20,4.72,1.9,4.6,2.0,10.0,True,95.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,CIBERSORTx_CustomDog,raw_mrna,Granulocyte,10,36.62,9.49,33.89,58.0,90.0,False,0.0,21.38
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,CIBERSORTx_CustomDog,raw_mrna,Lymphocyte,10,34.58,5.86,35.34,8.0,21.0,False,0.0,13.58
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,CIBERSORTx_CustomDog,raw_mrna,Monocyte,10,18.24,4.64,18.95,2.0,10.0,False,0.0,8.24
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,CIBERSORTx_CustomDog,per_sample_size_corr,Granulocyte,10,68.44,8.1,66.58,58.0,90.0,True,90.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,CIBERSORTx_CustomDog,per_sample_size_corr,Lymphocyte,10,20.28,5.45,22.01,8.0,21.0,True,40.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,CIBERSORTx_CustomDog,per_sample_size_corr,Monocyte,10,7.19,2.5,7.57,2.0,10.0,True,90.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_DWLS,raw_mrna,Granulocyte,10,35.21,13.52,30.35,58.0,90.0,False,0.0,22.79
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_DWLS,raw_mrna,Lymphocyte,10,41.8,11.23,41.2,8.0,21.0,False,0.0,20.8
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_DWLS,raw_mrna,Monocyte,10,18.1,6.68,20.39,2.0,10.0,False,20.0,8.1
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_DWLS,calibrated,Granulocyte,10,65.06,13.59,62.24,58.0,90.0,True,90.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_DWLS,calibrated,Lymphocyte,10,25.71,11.65,25.91,8.0,21.0,False,30.0,4.71
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_DWLS,calibrated,Monocyte,10,7.25,3.06,8.39,2.0,10.0,True,80.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_NuSVR,raw_mrna,Granulocyte,10,52.01,12.29,50.76,58.0,90.0,False,30.0,5.99
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_NuSVR,raw_mrna,Lymphocyte,10,32.26,9.57,32.86,8.0,21.0,False,10.0,11.26
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_NuSVR,raw_mrna,Monocyte,10,15.25,4.13,15.8,2.0,10.0,False,10.0,5.25
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_NuSVR,calibrated,Granulocyte,10,79.24,8.03,79.29,58.0,90.0,True,100.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_NuSVR,calibrated,Lymphocyte,10,15.71,6.54,15.99,8.0,21.0,True,70.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Merck Vet Manual,phylodeconv_NuSVR,calibrated,Monocyte,10,4.9,1.79,5.08,2.0,10.0,True,100.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,CIBERSORTx_CustomDog,raw_mrna,Granulocyte,20,32.84,8.01,31.1,44.1,84.0,False,10.0,11.26
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,CIBERSORTx_CustomDog,raw_mrna,Lymphocyte,20,35.65,4.48,36.46,14.0,45.0,True,100.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,CIBERSORTx_CustomDog,raw_mrna,Monocyte,20,19.58,4.31,19.78,2.0,9.0,False,0.0,10.58
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,CIBERSORTx_CustomDog,per_sample_size_corr,Granulocyte,20,65.08,7.13,63.9,44.1,84.0,True,100.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,CIBERSORTx_CustomDog,per_sample_size_corr,Lymphocyte,20,21.93,4.39,22.25,14.0,45.0,True,90.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,CIBERSORTx_CustomDog,per_sample_size_corr,Monocyte,20,8.1,2.44,8.27,2.0,9.0,True,65.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_DWLS,raw_mrna,Granulocyte,20,36.47,10.86,34.19,44.1,84.0,False,25.0,7.63
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_DWLS,raw_mrna,Lymphocyte,20,40.87,8.77,39.46,14.0,45.0,True,70.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_DWLS,raw_mrna,Monocyte,20,18.54,6.47,17.82,2.0,9.0,False,5.0,9.54
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_DWLS,calibrated,Granulocyte,20,67.0,10.73,66.01,44.1,84.0,True,95.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_DWLS,calibrated,Lymphocyte,20,24.09,8.82,23.51,14.0,45.0,True,90.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_DWLS,calibrated,Monocyte,20,7.27,3.23,6.33,2.0,9.0,True,75.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_NuSVR,raw_mrna,Granulocyte,20,49.9,10.25,50.05,44.1,84.0,True,65.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_NuSVR,raw_mrna,Lymphocyte,20,34.52,7.71,34.83,14.0,45.0,True,90.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_NuSVR,raw_mrna,Monocyte,20,14.4,4.66,14.34,2.0,9.0,False,15.0,5.4
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_NuSVR,calibrated,Granulocyte,20,77.99,6.68,78.47,44.1,84.0,True,80.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_NuSVR,calibrated,Lymphocyte,20,16.89,5.25,16.81,14.0,45.0,True,75.0,0.0
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,phylodeconv_NuSVR,calibrated,Monocyte,20,4.72,1.9,4.6,2.0,9.0,True,95.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,CIBERSORTx_CustomDog,raw_mrna,Granulocyte,10,36.62,9.49,33.89,44.1,84.0,False,20.0,7.48
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,CIBERSORTx_CustomDog,raw_mrna,Lymphocyte,10,34.58,5.86,35.34,14.0,45.0,True,100.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,CIBERSORTx_CustomDog,raw_mrna,Monocyte,10,18.24,4.64,18.95,2.0,9.0,False,0.0,9.24
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,CIBERSORTx_CustomDog,per_sample_size_corr,Granulocyte,10,68.44,8.1,66.58,44.1,84.0,True,100.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,CIBERSORTx_CustomDog,per_sample_size_corr,Lymphocyte,10,20.28,5.45,22.01,14.0,45.0,True,80.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,CIBERSORTx_CustomDog,per_sample_size_corr,Monocyte,10,7.19,2.5,7.57,2.0,9.0,True,80.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_DWLS,raw_mrna,Granulocyte,10,35.21,13.52,30.35,44.1,84.0,False,30.0,8.89
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_DWLS,raw_mrna,Lymphocyte,10,41.8,11.23,41.2,14.0,45.0,True,60.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_DWLS,raw_mrna,Monocyte,10,18.1,6.68,20.39,2.0,9.0,False,10.0,9.1
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_DWLS,calibrated,Granulocyte,10,65.06,13.59,62.24,44.1,84.0,True,90.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_DWLS,calibrated,Lymphocyte,10,25.71,11.65,25.91,14.0,45.0,True,80.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_DWLS,calibrated,Monocyte,10,7.25,3.06,8.39,2.0,9.0,True,60.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_NuSVR,raw_mrna,Granulocyte,10,52.01,12.29,50.76,44.1,84.0,True,70.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_NuSVR,raw_mrna,Lymphocyte,10,32.26,9.57,32.86,14.0,45.0,True,90.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_NuSVR,raw_mrna,Monocyte,10,15.25,4.13,15.8,2.0,9.0,False,10.0,6.25
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_NuSVR,calibrated,Granulocyte,10,79.24,8.03,79.29,44.1,84.0,True,70.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_NuSVR,calibrated,Lymphocyte,10,15.71,6.54,15.99,14.0,45.0,True,60.0,0.0
+Canine_WB_ZT135292,Pre_Baseline_n10,Cornell AHDC,phylodeconv_NuSVR,calibrated,Monocyte,10,4.9,1.79,5.08,2.0,9.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,CIBERSORTx_TAPE,raw_mrna,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,CIBERSORTx_TAPE,raw_mrna,Lymphocyte,38,72.43,10.04,71.83,64.3,94.5,True,84.2,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,CIBERSORTx_TAPE,raw_mrna,Monocyte,38,14.14,9.49,14.06,5.5,35.7,True,76.3,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,CIBERSORTx_TAPE,per_sample_size_corr,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,CIBERSORTx_TAPE,per_sample_size_corr,Lymphocyte,38,79.46,8.28,79.27,64.3,94.5,True,94.7,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,CIBERSORTx_TAPE,per_sample_size_corr,Monocyte,38,10.64,7.57,10.39,5.5,35.7,True,73.7,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_DWLS,raw_mrna,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_DWLS,raw_mrna,Lymphocyte,38,71.09,9.33,70.56,64.3,94.5,True,81.6,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_DWLS,raw_mrna,Monocyte,38,25.2,9.15,25.36,5.5,35.7,True,86.8,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_DWLS,calibrated,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_DWLS,calibrated,Lymphocyte,38,78.41,7.84,78.23,64.3,94.5,True,94.7,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_DWLS,calibrated,Monocyte,38,18.85,7.59,18.8,5.5,35.7,True,94.7,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_NuSVR,raw_mrna,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_NuSVR,raw_mrna,Lymphocyte,38,70.76,15.82,70.55,64.3,94.5,True,71.1,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_NuSVR,raw_mrna,Monocyte,38,28.32,15.65,28.74,5.5,35.7,True,73.7,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_NuSVR,calibrated,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_NuSVR,calibrated,Lymphocyte,38,77.61,13.85,78.23,64.3,94.5,True,76.3,0.0
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,phylodeconv_NuSVR,calibrated,Monocyte,38,21.69,13.67,21.28,5.5,35.7,True,76.3,0.0

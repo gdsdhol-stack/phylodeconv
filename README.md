@@ -1,20 +1,97 @@
-# phylodeconv (v0.6.0)
+# phylodeconv (v0.8.0)
 
-**Multi-species vertebrate immune cell deconvolution built from real single-cell RNA-seq PBMC atlases.**
+**Estimate circulating immune cell fractions directly from bulk RNA-seq across 11 vertebrate species—built for species where flow-cytometry antibodies are scarce or expensive and single-cell RNA-seq is too costly for large cohorts.**
 
-`phylodeconv` provides CIBERSORTx-style digital cytometry—variance-weighted linear ν-SVR (`NuSVRDeconvolver`), stability-tuned DWLS (`DWLSDeconvolver`), cross-subject variance-weighted MuSiC (`MuSiCDeconvolver`), NNLS (`NNLSDeconvolver`), non-circular S-mode/B-mode ComBat batch correction (`BatchCorrector`), an 11-species NCBI/MyGene/Ensembl ortholog mapper (`OrthologMapper`), and phylogeny-aware cross-species transfer (`PhyloDeconvolver`)—for livestock, companion animals, poultry, and non-murine preclinical models.
+Measuring white blood cell composition (neutrophils/granulocytes, lymphocytes, monocytes, and subsets) is essential across vaccine studies, infectious disease, ageing, and translational immunology. In non-model, veterinary, agricultural, and preclinical species—such as dogs, pigs, horses, cattle, hamsters, guinea pigs, goats, sheep, and chickens—validated species-specific flow-cytometry antibody panels are limited and expensive, while routine single-cell RNA-seq across large longitudinal cohorts is often cost-prohibitive and loses fragile granulocytes during droplet preparation.
 
-> **v0.6.0 Hardening Release:** Adds empirically calibrated fit-quality guards (`fit_r`, `coverage_gene_frac`, `coverage_expr_frac`, `fit_ok`, `fit_flag`, `--strict-fit`), hardened CLI diagnostics (`--version`, `--debug`, exit-code-2 structured errors, transpose detection, `nusvr`/`nu_svr` aliases), automated README table generation with CI drift checks, strict `ruff`/`mypy` linting in CI, and compatibility matrix workflows. See [CHANGELOG.md](CHANGELOG.md).
+`phylodeconv` is an open-source, fully offline Python package that infers cell-count fractions directly from standard whole-blood or PBMC bulk RNA-seq:
+
+- **Counts cells, not just mRNA (`cell_size_factors`):** Standard bulk-RNA deconvolution models output each cell type's share of total *mRNA*, which systematically under-counts RNA-poor neutrophils in whole blood. `phylodeconv` converts mRNA weights to physiological cell-count fractions (default granulocyte factor `0.30`, empirically validated at `0.28`, patient-clustered 95% CI `[0.25, 0.31]` on matched-CBC human whole blood).
+- **Automatic whole-blood vs. PBMC gating:** A conserved 15-marker upper-quartile (`q75`) granulocyte gate separates whole blood from gradient-purified PBMCs without per-species tuning, paired with selective cross-species `q95` spike capping.
+- **Phylogenetic cross-species transfer across 11 vertebrates:** Built on 39 audited healthy/SPF donors (230,986 immune cells across 7 vertebrate single-cell atlases: human, mouse, dog, swine, cattle, horse, chicken) plus strict 1:1 ortholog transfer to 4 additional zero-shot mammals (Syrian hamster, guinea pig, goat, sheep) and an opt-in 3-tier PANTHER protein-family fallback (`phylodeconv fetch-panther-map`).
+- **Four solvers & four opt-in extensions:** Stability-tuned `DWLSDeconvolver`, primal linear `NuSVRDeconvolver`, cross-subject `MuSiCDeconvolver`, and NB-weighted `NNLSDeconvolver`, plus opt-in non-immune TME purity (`tme_mode=True`), parent-constrained 17-subset human PBMCs (`human_fine17`), automatic microarray detection and Harp-style calibration, and empirical-Bayes cell-type expression purification.
+
+> **Important operational guidance:**
+> - **Mammalian targets:** Pass the 6-mammal reference panel (`human`, `mouse`, `swine`, `dog`, `horse`, `cattle`) and exclude `chicken`, whose nucleated `Thrombocyte` signature can absorb platelet transcripts in mammalian PBMCs.
+> - **Inflamed PBMCs:** Acute infection can mobilise low-density granulocytes (LDGs) into the Ficoll layer and trigger `tissue="auto"`; pass `tissue="pbmc"` explicitly when mononuclear-only fractions are required.
+> - **Validation scope:** Ground-truth and healthy-baseline validation covers human, dog, swine, and horse; cattle, chicken, mouse, hamster, guinea pig, goat, and sheep as bulk targets are *supported, not independently validated* in this release.
+
+## Installation
+
+### Directly from GitHub
+```bash
+pip install git+https://github.com/gdsdhol-stack/phylodeconv.git
+```
+
+### From Release Wheel (`.whl`, self-contained with all built-in references)
+```bash
+pip install phylodeconv-0.8.0-py3-none-any.whl
+```
+
+### From Source
+```bash
+git clone https://github.com/gdsdhol-stack/phylodeconv.git
+cd phylodeconv
+pip install .            # or: pip install -e ".[dev]"
+```
+
+Optional extras: `pip install "phylodeconv[anndata,plot,dev]"`.
+
+## Quickstart (Python API)
+
+```python
+import pandas as pd
+from phylodeconv import (
+    DWLSDeconvolver,
+    NuSVRDeconvolver,
+    PhyloDeconvolver,
+    load_signature,
+    normalize_cpm,
+)
+
+# 1. Load bulk RNA-seq counts or TPM (genes x samples)
+bulk_cpm = normalize_cpm(pd.read_csv("dog_whole_blood_counts.tsv", sep="\t", index_col=0))
+
+# 2. Load the 6-mammal ortholog reference panel (recommended for mammalian targets)
+mammal_species = ["human", "mouse", "swine", "dog", "horse", "cattle"]
+orth_sigs = {sp: load_signature(sp, gene_space="ortholog") for sp in mammal_species}
+
+# 3. Run cell-size-calibrated phylogenetic deconvolution (DWLS or primal NuSVR)
+phylo = PhyloDeconvolver(
+    orth_sigs,
+    deconvolver=DWLSDeconvolver(),  # or NuSVRDeconvolver(backend="primal")
+    batch_mode="auto",
+    signature_spike_cap_q="auto_cross_species",
+)
+# Use tissue="auto" for whole blood, or tissue="pbmc" for gradient-purified PBMCs
+res = phylo.deconvolve(bulk_cpm, target_species="dog", tissue="auto")
+print(res.fractions.head())   # Calibrated cell-count fractions (sum to 1.0)
+print(res.stats.head())       # Fit-quality diagnostics (fit_r, coverage, fit_ok)
+```
+
+## Command-Line Interface
+
+Valid `--solver` values for `deconvolve` are **`dwls`**, **`nu-svr`** (aliases `nusvr`, `nu_svr`), **`music`**, and **`nnls`**.
+
+```bash
+phylodeconv --version
+phylodeconv list-references
+phylodeconv manifest
+phylodeconv manifest --donors
+phylodeconv deconvolve --bulk dog_blood.tsv --species dog --solver dwls --normalize-cpm --strict-fit --output dog_out.tsv
+phylodeconv phylo-deconvolve --bulk hamster_blood.tsv --target-species hamster --mode phylo_weighted --lineage-mode hierarchical --normalize-cpm --output hamster_out.tsv --output-stats hamster_stats.tsv
+phylodeconv fetch-panther-map   # optional: download PANTHER v20.0 protein-family map on demand
+```
 
 ## Built-In Reference Library
 
-All 15 PBMC signature matrices and all 15 matching variance tables (`src/phylodeconv/_data/signatures/`) are built with donor-balanced pseudobulk averaging, strict NCBI `ortholog_one2one` mapping (`0` symbol-fallback genes), comprehensive regex blacklists (housekeeping, cell-cycle, histones, globins, sex genes, `LINC*`/`RF*`/`SNHG*`/`MIR*`/`AC*`/`AL*` ncRNAs, Ig/TCR cross-lineage receptors), and `weighted_z` condition-number selection (`selection_metric="weighted_z"`, γ = 0.75).
+All 15 PBMC signature matrices (`src/phylodeconv/_data/signatures/`) plus `human_fine17` (`713 × 17`, built from 110 FACS-sorted profiles in GSE107011 with 13 bulk PBMCs held out) and matching variance tables are built with donor-balanced pseudobulk averaging, strict NCBI `ortholog_one2one` mapping (`0` symbol-fallback genes), comprehensive regex blacklists, and `weighted_z` condition-number selection (`selection_metric="weighted_z"`, γ = 0.75).
 
 <!-- BEGIN GENERATED: reference_library -->
 | Species | GEO Accession(s) | Donors | Immune Cells | DE Method | Native `(G × K)` (κ_raw / κ_wz) | Ortholog `(G × K)` (κ_raw / κ_wz) | Provenance Status |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
 | Cattle (*Bos taurus*) | `GSE166245`, `GSE338587` | 4 | 40,808 | `cell_welch_t` | `270 × 9` (107.46 / 7.36) | `270 × 9` (129.65 / 7.92) | `healthy_control_pbmc_multi_study` |
-| Swine (*Sus scrofa*) | `GSE164263`, `GSE220297`, `GSE148236` | 4 | 24,494 | `cell_welch_t` | `320 × 9` (63.86 / 6.43) | `320 × 9` (16.92 / 5.80) | `healthy_control_pbmc_multi_study` |
+| Swine (*Sus scrofa*) | `GSE164263`, `GSE220297` | 4 | 24,494 | `cell_welch_t` | `320 × 8` (63.86 / 6.43) | `320 × 8` (16.92 / 5.80) | `healthy_control_pbmc_multi_study` |
 | Mouse (*Mus musculus*) | `GSE343642`, `GSE353538` | 5 | 29,325 | `donor_pseudobulk_welch_t` | `393 × 8` (102.22 / 7.71) | `315 × 8` (119.74 / 7.49) | `healthy_spf_control_pbmc_multi_study` |
 | Human (*Homo sapiens*) | `GSE135779`, `GSE220297` | 7 | 64,008 | `donor_pseudobulk_welch_t` | `210 × 7` (37.95 / 4.70) | `210 × 7` (38.65 / 4.73) | `healthy_adult_pbmc_multi_study` |
 | Horse (*Equus caballus*) | `GSE148416` | 7 | 22,339 | `donor_pseudobulk_welch_t` | `705 × 7` (23.92 / 3.63) | `394 × 7` (20.54 / 3.16) | `healthy_pbmc_single_study` |
@@ -25,13 +102,20 @@ All 15 PBMC signature matrices and all 15 matching variance tables (`src/phylode
 Source: `dataset_manifest.csv` and `donor_metadata.csv` (39 included / 13 excluded donor entries across 12 GEO series).
 <!-- END GENERATED: reference_library -->
 
-Per-donor metadata (including all 13 documented exclusions) lives in `src/phylodeconv/_data/signatures/donor_metadata.csv` (`load_donor_metadata()` / `phylodeconv manifest --donors`).
+Per-donor metadata (including all 13 documented exclusions, such as the CanFam3.1 `CD79A` artifact in GSE225599) lives in `src/phylodeconv/_data/signatures/donor_metadata.csv` (`load_donor_metadata()` / `phylodeconv manifest --donors`).
 
-## Verified Benchmarks
+## Key Benchmarks (v0.8.0)
+
+Full benchmark CSVs and reports live in [`benchmarks/`](benchmarks/), and the complete manuscript (PDF, LaTeX source, and 300-DPI figures) lives in [`manuscript_v080/`](manuscript_v080/).
+
+- **Matched-CBC Human Whole Blood (`GSE253782`, n = 73 across 20 cardiac-surgery patients):** `DWLS` pooled 3-part `r = 0.985`, `RMSE = 0.0559`, `Lin's CCC = 0.984`. Disabling cell-size scaling degrades 6-mammal `DWLS` RMSE from `0.0595` to `0.2233` (`CCC 0.982 → 0.598`), confirming causal impact; empirical fitting yields `c_gran* = 0.28` (patient-clustered 95% bootstrap CI `[0.25, 0.31]`).
+- **Strictly Healthy-Only External Validation (`n = 255` across 3 cohorts with published CIBERSORTx outputs):**
+  - *Healthy-visit adult human WB (`GSE231409`, n = 15):* `v0.8.0 DWLS` and `NuSVR` satisfy **3/3** NCBI clinical bounds (raw CIBERSORTx: 0/3; per-sample 22-col size-corrected CIBERSORTx: 2/3, 3/3 under 3-lineage renormalisation). Matched-scale concordance across all `n = 197` samples reaches pooled `CCC = 0.918` (mRNA scale) and `0.821` (cell scale).
+  - *Untreated baseline aged dog WB (`Canine_WB_ZT135292 Pre-tx`, n = 10):* `v0.8.0 NuSVR` satisfies **3/3 Merck & 3/3 Cornell** bounds (`DWLS` 2/3 M, 3/3 C; raw CIBERSORTx 0/3 M, 1/3 C; per-sample size-corrected CIBERSORTx 3/3 M, 3/3 C). Matched cell-scale concordance across all `n = 20` dogs reaches `CCC = 0.954–0.961`.
+  - *COVID-19 PBMCs (`GSE157859`, n = 38, 0 healthy controls—excluded from healthy clinical bands):* `DWLS` tracks published CIBERSORTx (`Lymphocyte r = 0.971`, `Monocyte r = 0.936`; matched cell-scale `CCC = 0.808`), avoids DC inflation (`2.74%` vs `13.43%`), and captures Stage R vs Stage T lymphocyte recovery (`+7.22 pp`, `p = 0.0123`).
+- **Internal Strictly Healthy Multi-Species Clinical Checks (8 healthy baseline subsets):** `v0.8.0 DWLS` passes **16/24** Merck/NCBI checks (mean distance `2.74 pp`; `7/9` Cornell), and `NuSVR` passes **15/24** Merck/NCBI (`3.14 pp`; **9/9** Cornell).
 
 ### 1. Leak-Free Leave-One-Donor-Out (LODO) CV — Physiological Mixtures
-
-For each held-out biological donor `d` (39 folds total), both `SignatureBuilder` and `MuSiC` variance were refit strictly on donors `≠ d`, and 12 `physiological` pseudobulk mixtures (1,000 real single cells/mixture) were drawn strictly from `d` (full table including `dirichlet` mode in `src/phylodeconv/_data/signatures/benchmarks_lodo_v050.csv`):
 
 <!-- BEGIN GENERATED: lodo_best -->
 | Species (Donors) | Best Solver (by `rmse`) | `pearson_r` | `rmse` | `median_ct_r` | `mean_jsd` | `NNLS` `rmse` / `median_ct_r` | `NuSVR(γ=0)` `rmse` / `median_ct_r` |
@@ -45,11 +129,7 @@ For each held-out biological donor `d` (39 folds total), both `SignatureBuilder`
 | Chicken (4) | `DWLS` | `0.744` | `0.0874` | `0.818` | `0.0471` | `0.1453` / `0.499` | `0.1589` / `0.656` |
 <!-- END GENERATED: lodo_best -->
 
-*Note:* Lower global `r` relative to high `median_ct_r` (`0.90–0.96` in `mouse`/`human`/`horse`/`dog`) reflects real per-cell mRNA-content differences across immune lineages in raw UMI mixtures.
-
 ### 2. Zero-Shot Leave-One-Species-Out (LOSO) CV — 6 Mammals
-
-Evaluated on 20 real single-cell `physiological` mixtures per target species mapped to strict NCBI 1:1 human orthologs with `exclude_self=True` and `exclude_inverted_markers=True` (full table including `dirichlet` and chicken transfer in `src/phylodeconv/_data/signatures/benchmarks_loso_v050.csv`):
 
 <!-- BEGIN GENERATED: loso_mean -->
 | Method (`lineage_mode`) | Mean 6-Mammal `r` | Mean `ccc` | Mean `rmse` | Mean `median_ct_r` | Mean `jsd` | Per-Target `rmse` (Cattle / Swine / Mouse / Human / Horse / Dog) |
@@ -62,8 +142,6 @@ Evaluated on 20 real single-cell `physiological` mixtures per target species map
 <!-- END GENERATED: loso_mean -->
 
 ### 3. Ortholog & Ensembl Coverage
-
-Computed directly from `src/phylodeconv/_data/orthologs/vertebrate_orthologs_ncbi.tsv.gz`:
 
 <!-- BEGIN GENERATED: ortholog_coverage -->
 | Species | Rows Counted | With Ensembl ID | Coverage | Notes |
@@ -83,11 +161,7 @@ Computed directly from `src/phylodeconv/_data/orthologs/vertebrate_orthologs_ncb
 Total rows in `vertebrate_orthologs_ncbi.tsv.gz`: **254,928**.
 <!-- END GENERATED: ortholog_coverage -->
 
-- `OrthologMapper()` cold init: `~3.28 s` (cached repeat init: `< 0.4 ms`).
-
 ### 4. Calibrated Fit-Quality Thresholds
-
-Generated by `scripts/05_calibrate_fit_null.py` into `src/phylodeconv/_data/signatures/fit_thresholds.json` (400 noise nulls: 200 lognormal + 200 gene-label-shuffled; 400 true simulated mixtures: 200 noiseless + 200 Poisson-noised; plus 100 distant-clade cross-species diagnostics recorded in JSON):
 
 <!-- BEGIN GENERATED: fit_thresholds -->
 | Species (`gene_space`) | `nu-svr` `fit_r_min` (spec/sens) | `nnls` `fit_r_min` (spec/sens) | `dwls` `fit_r_min` (spec/sens) | `music` `fit_r_min` (spec/sens) | `coverage_min` |
@@ -110,113 +184,20 @@ Generated by `scripts/05_calibrate_fit_null.py` into `src/phylodeconv/_data/sign
 | `generic` fallback | `0.250` (generic) | `0.250` (generic) | `0.250` (generic) | `0.250` (generic) | `0.50` |
 <!-- END GENERATED: fit_thresholds -->
 
-## Interpreting Results & `fit_ok`
-
-Every solver (`NuSVRDeconvolver`, `DWLSDeconvolver`, `MuSiCDeconvolver`, `NNLSDeconvolver`) appends five diagnostic columns to `DeconvResult.stats` (and to the `deconvolve` CLI output TSV; summarized in `phylo-deconvolve` `--output-stats`):
-
-- `coverage_gene_frac`: fraction of signature genes present and finite in the bulk sample.
-- `coverage_expr_frac`: fraction of the sample's raw post-dedup positive expression contributed by overlapping finite signature genes. **This is a coverage diagnostic, not a deconvolution quality score.**
-- `fit_r`: Pearson `r` between the observed raw bulk vector and the linear reconstruction `S @ fractions` over overlapping finite genes (comparable across all four solvers; `NuSVR` retains `pearson_r` in weighted z-scored space as well).
-- `fit_ok` (`bool`) and `fit_flag` (`"ok" | "low_fit" | "low_coverage" | "nan"`): `fit_ok` is `True` only when `fit_r >= fit_r_min` and `coverage_gene_frac >= coverage_min` (finite).
-
-Use `--strict-fit` on `deconvolve` or `phylo-deconvolve` to exit with code `3` when any sample fails `fit_ok`. Custom signatures without species metadata automatically fall back to the `generic` thresholds and emit a one-time `RuntimeWarning`.
-
-## Limitations
-
-- **Small donor counts in three species:** `cattle` (4 donors), `swine` (4 donors), and `chicken` (4 donors) rely on cell-level DE (`cell_welch_t` in cattle/swine) or small biological replication.
-- **Cattle `Granulocyte` provenance:** `Granulocyte` (`n=155`) derives from a single 10x donor (`GSM5066754_CO`; `GSE338587` DNBelab C4 lacks neutrophils) and uses proxy overdispersion variance in MuSiC.
-- **Modest zero-shot LOSO absolute accuracy:** Across the 6 mammals, mean `phylo_weighted` `pearson_r` is `~0.61–0.64` (`rmse = 0.103–0.109`), and `horse` (`GSE148416` ESAT, single study) shows substantial absolute bias (`rmse = 0.166–0.185`) despite strong relative ranking (`median_ct_r > 0.90`).
-- **Known lineage caveats:** Canine neutrophils express `CD4` across 8/8 dogs (guarded automatically on cross-species transfer unless `--keep-inverted-markers` is set); `horse` and `dog` lack a pure `CD3⁻` `NK` cluster; `chicken` lacks an `FLT3⁺` `DC` cluster and should not be used for mammalian transfer (excluded by default in CLI).
-- **PANTHER mapping licence note:** `scripts/06_build_panther_map.py` builds optional tiered mappings from PANTHER v20.0 flat files on demand (not bundled until `pantherdb.org` redistribution terms are confirmed).
-
-## Installation
-
-### From Wheel (`.whl`, self-contained with all built-in references)
-```bash
-pip install phylodeconv-0.6.0-py3-none-any.whl
-```
-
-### From Source Archive (`.zip`)
-```bash
-unzip phylodeconv-0.6.0-package.zip
-cd phylodeconv
-pip install .            # or: pip install -e ".[dev]"
-```
-
-Optional extras: `pip install "phylodeconv[anndata,plot,dev]"`.
-
-## Quickstart (Python API)
-
-```python
-import pandas as pd
-from phylodeconv import (
-    BatchCorrector,
-    DWLSDeconvolver,
-    MuSiCDeconvolver,
-    NuSVRDeconvolver,
-    PhyloDeconvolver,
-    list_signatures,
-    load_donor_metadata,
-    load_signature,
-    load_variance,
-    normalize_cpm,
-)
-
-bulk_cpm = normalize_cpm(pd.read_csv("cattle_pbmc_counts.tsv", sep="\t", index_col=0))
-sig = load_signature("cattle", gene_space="native")
-donor_meta = load_donor_metadata()
-
-# Variance-weighted linear nu-SVR (also try backend="libsvm" when G < 250)
-deconv = NuSVRDeconvolver(variance_weight_gamma=0.75, n_permutations=100)
-result = deconv.deconvolve(bulk_cpm, sig)
-print(result.stats[["fit_r", "coverage_gene_frac", "coverage_expr_frac", "fit_ok", "fit_flag"]])
-
-# Stability-tuned DWLS or cross-subject MuSiC (native or ortholog variance tables)
-dwls_res = DWLSDeconvolver().deconvolve(bulk_cpm, sig)
-music_res = MuSiCDeconvolver().deconvolve(bulk_cpm, sig, cross_subject_var=load_variance("cattle", "native"))
-
-# S-mode ComBat (recommended for cohorts with n >= 10 samples; warns when n < 10)
-smode_result = BatchCorrector(deconv).deconvolve_s_mode(bulk_cpm, sig)
-
-# Zero-shot cross-species transfer (excludes chicken for mammalian targets)
-avail = list_signatures()
-orth_rows = avail[(avail["gene_space"] == "ortholog") & (~avail["species"].isin(["pan_mammal", "chicken"]))]
-orth_sigs = {r["species"]: load_signature(r["species"], gene_space="ortholog") for _, r in orth_rows.iterrows()}
-phylo = PhyloDeconvolver(orth_sigs, deconvolver=NuSVRDeconvolver(), tau_mya=45.0, allow_symbol_match=False)
-goat_res = phylo.deconvolve(goat_bulk_cpm, target_species="goat", mode="phylo_weighted", lineage_mode="hierarchical")
-```
-
-## Command-Line Interface
-
-Valid `--solver` values for `deconvolve` are **`nu-svr`**, **`nnls`**, **`dwls`**, and **`music`** (aliases `nusvr` and `nu_svr` are also accepted for `nu-svr`). Global flags: `--version`, `--debug` (show full Python tracebacks instead of clean one-line exit-code-2 errors).
-
-```bash
-phylodeconv --version
-phylodeconv list-references
-phylodeconv manifest
-phylodeconv manifest --donors
-phylodeconv deconvolve --bulk cattle_bulk.tsv --species cattle --solver dwls --normalize-cpm --strict-fit --output cattle_out.tsv
-phylodeconv build-signature --counts sc_counts.tsv --labels sc_labels.tsv --donor-col donor --output my_sig.tsv --output-variance my_var.tsv
-phylodeconv map-orthologs --bulk goat_bulk.tsv --species goat --output goat_human_orth.tsv
-phylodeconv phylo-deconvolve --bulk goat_bulk.tsv --target-species goat --mode phylo_weighted --lineage-mode hierarchical --normalize-cpm --output goat_out.tsv --output-stats goat_stats.tsv --output-sd goat_sd.tsv
-```
-
-## Reproducing Tables & Benchmarks
-
-All pipeline scripts live under `scripts/`:
-1. `scripts/00_backfill_ensembl.py` — backfills missing Ensembl gene IDs in `vertebrate_orthologs_ncbi.tsv.gz`.
-2. `scripts/01_download_geo.py <raw_dir>` — downloads healthy/control GEO files.
-3. `scripts/02_load_qc_cluster.py <raw_dir> <work_dir>` — harmonizes genes, runs per-sample QC, Leiden clustering, and marker reports.
-4. `scripts/03_annotate_and_build.py <work_dir> scripts/annotation_maps.json src/phylodeconv/_data/signatures` — builds all 15 native/ortholog signatures, variance tables, `pan_mammal`, and manifests.
-5. `scripts/build_donor_metadata.py <work_dir> src/phylodeconv/_data/signatures/donor_metadata.csv` — builds per-donor metadata including documented exclusions.
-6. `scripts/04_benchmark_lodo.py <work_dir> src/phylodeconv/_data/signatures` — runs leak-free LODO and LOSO CV benchmarks.
-7. `scripts/05_calibrate_fit_null.py` — empirically calibrates `fit_thresholds.json` across all 15 signatures.
-8. `scripts/make_readme_tables.py --write` / `--check` — regenerates or verifies README tables from shipped CSV/JSON files.
-
 ## Running the Test Suite
 
 ```bash
 pytest -v
 ruff check src tests scripts
 mypy src
+python scripts/make_readme_tables.py --check
 ```
+
+## Manuscript & Citation
+
+The full manuscript—*"Counting cells, not transcripts: cell-size-calibrated, phylogenetically reconciled immune deconvolution across vertebrates"*—is included in [`manuscript_v080/phylodeconv_v080_manuscript.pdf`](manuscript_v080/phylodeconv_v080_manuscript.pdf).
+
+- **Author:** Gagandeep Singh (Independent Researcher)
+- **Correspondence:** gdsdhol@gmail.com
+- **ORCID:** [0000-0003-3260-2631](https://orcid.org/0000-0003-3260-2631)
+- **License:** MIT

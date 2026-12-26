@@ -5,13 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "phylodeconv"
 version = "0.8.0"
-description = "Multi-species CIBERSORTx-style immune cell deconvolution built from real vertebrate scRNA-seq PBMC atlases"
+description = "Estimate circulating immune cell fractions from bulk RNA-seq across 11 vertebrate species with cell-size calibration and phylogenetic reconciliation"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    {name = "Gagandeep Singh"},
-    {name = "Co-Scientist Workbench"}
+    {name = "Gagandeep Singh", email = "gdsdhol@gmail.com"}
 ]
 dependencies = [
     "numpy>=1.24",
@@ -20,6 +19,11 @@ dependencies = [
     "scikit-learn>=1.3",
     "threadpoolctl>=3.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/gdsdhol-stack/phylodeconv"
+Repository = "https://github.com/gdsdhol-stack/phylodeconv"
+Issues = "https://github.com/gdsdhol-stack/phylodeconv/issues"
 
 [project.optional-dependencies]
 anndata = ["anndata>=0.10"]
@@ -58,4 +62,3 @@ python_version = "3.10"
 warn_return_any = false
 warn_unused_ignores = true
 ignore_missing_imports = true
-

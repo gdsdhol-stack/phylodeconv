@@ -1,0 +1,8 @@
+cohort,subset,ref_source,baseline,n,lineages_in_ref,pct_samples_in_ref_mean,gran_pct,lymph_pct,mono_pct,dev_delta_gran_pp,perm_p_dev,corr_r_mean,corr_r_ci95
+GSE231409_Human_WB,Healthy_Adult_n15,NCBI NBK615342,constant_midpoint,15,3/3,100.0,60.48,33.33,6.19,0.0,1.0,0.0,undefined (zero variance)
+Canine_WB_ZT135292,All_Dogs_n20,Merck Vet Manual,constant_midpoint,20,3/3,100.0,78.31,15.34,6.35,0.0,1.0,0.0,undefined (zero variance)
+Canine_WB_ZT135292,All_Dogs_n20,Cornell AHDC,constant_midpoint,20,3/3,100.0,64.66,29.78,5.55,0.0,1.0,0.0,undefined (zero variance)
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,constant_midpoint,38,3/3,100.0,2.44,77.46,20.1,0.0,1.0,0.0,undefined (zero variance)
+GSE231409_Human_WB,n197_and_dev_n25,NCBI NBK615342,shuffled_labels_1000perm,197,3/3 (marginal unchanged),91.1,65.85,26.85,6.55,-0.02,0.001,0.0024,"[-0.128, 0.132] (dev 95% null [-11.9, 13.6] pp)"
+Canine_WB_ZT135292,All_Dogs_n20,Merck / Cornell,shuffled_labels_1000perm,20,3/3 (marginal unchanged),90.0,77.99,16.89,4.72,,,-0.0063,"[-0.454, 0.454]"
+GSE157859_Human_PBMC,COVID_PBMC_n38,PBMC / NCBI Human,shuffled_labels_1000perm,38,3/3 (marginal unchanged),96.5,0.0,78.41,18.85,,,-0.0125,"[-0.316, 0.306]"
