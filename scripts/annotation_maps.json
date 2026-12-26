@@ -1,0 +1,388 @@
+{
+  "cattle": {
+    "notes": "Granulocyte (n=155) comes solely from GSE166245 (10x); GSE338587 (DNBelab C4) lacks neutrophils. CD8_T and NK cleanly separated via subclustering cl4+cl16.",
+    "cluster_map": {
+      "0": "gd_T",
+      "2": "B_cell",
+      "6": "Plasma",
+      "7": "LowQC",
+      "8": "DC",
+      "9": "Erythrocyte",
+      "10": "B_cell",
+      "11": "Doublet",
+      "12": "CD4_T",
+      "14": "DC",
+      "15": "gd_T",
+      "17": "Proliferating",
+      "21": "Doublet",
+      "22": "Plasma"
+    },
+    "subclusters": [
+      {
+        "clusters": ["4", "16"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "Proliferating",
+          "1": "CD8_T",
+          "2": "NK",
+          "3": "CD8_T",
+          "4": "NK",
+          "5": "CD8_T",
+          "6": "CD8_T",
+          "7": "NK",
+          "8": "NK",
+          "9": "Proliferating"
+        }
+      },
+      {
+        "clusters": ["19", "20", "18", "3", "5"],
+        "n_pcs": 20,
+        "resolution": 0.4,
+        "map": {
+          "0": "Monocyte",
+          "1": "Granulocyte",
+          "2": "Granulocyte",
+          "3": "Unknown",
+          "4": "Monocyte",
+          "5": "Monocyte",
+          "6": "Monocyte",
+          "7": "Monocyte",
+          "8": "Monocyte"
+        }
+      },
+      {
+        "clusters": ["1", "13"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "CD4_T",
+          "1": "CD4_T",
+          "2": "Unknown",
+          "3": "CD4_T",
+          "4": "CD4_T",
+          "5": "CD8_T"
+        }
+      }
+    ]
+  },
+  "swine": {
+    "notes": "Porcine CD2- BLK+ SOX13+ and TRDC+ gd_T annotated across both studies; CD8A+ CD3E- NK isolated in both GSE164263 (s0) and GSE220297 (cl24). CD4+CD8A+ DP cluster cl22 excluded for single-positive lineage purity.",
+    "cluster_map": {
+      "0": "Monocyte",
+      "2": "gd_T",
+      "3": "B_cell",
+      "4": "gd_T",
+      "5": "gd_T",
+      "6": "Erythrocyte",
+      "7": "Erythrocyte",
+      "9": "LowQC",
+      "10": "Monocyte",
+      "11": "Proliferating",
+      "12": "Plasma",
+      "13": "Platelet_Debris",
+      "14": "DC",
+      "16": "CD8_T",
+      "17": "Monocyte",
+      "18": "Doublet",
+      "19": "gd_T",
+      "20": "gd_T",
+      "21": "B_cell",
+      "22": "Unknown",
+      "24": "NK",
+      "25": "gd_T",
+      "26": "Doublet"
+    },
+    "subclusters": [
+      {
+        "clusters": ["1", "15"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "CD8_T",
+          "1": "CD4_T",
+          "2": "Unknown",
+          "3": "Unknown",
+          "4": "CD8_T",
+          "5": "CD4_T"
+        }
+      },
+      {
+        "clusters": ["8", "23"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "NK",
+          "1": "CD8_T",
+          "2": "CD8_T",
+          "3": "CD8_T",
+          "4": "CD8_T",
+          "5": "CD8_T"
+        }
+      }
+    ]
+  },
+  "mouse": {
+    "notes": "No Plasma population annotated. Pure pDC+cDC (n=135) separated from Monocytes via subclustering cl5/8/9; Trdc+ Trgc1/2+ gd_T (n=67, GSE353538) separated via subclustering cl3/15/21.",
+    "cluster_map": {
+      "0": "CD4_T",
+      "1": "B_cell",
+      "2": "Doublet",
+      "4": "Doublet",
+      "6": "Doublet",
+      "7": "Doublet",
+      "10": "Platelet_Debris",
+      "11": "NK",
+      "12": "Granulocyte",
+      "13": "Erythrocyte",
+      "14": "Unknown",
+      "16": "Doublet",
+      "17": "CD4_T",
+      "18": "Doublet",
+      "19": "NK",
+      "20": "CD4_T",
+      "22": "B_cell",
+      "23": "B_cell",
+      "24": "Doublet",
+      "25": "Granulocyte"
+    },
+    "subclusters": [
+      {
+        "clusters": ["5", "8", "9"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "Monocyte",
+          "1": "Monocyte",
+          "2": "Monocyte",
+          "3": "Monocyte",
+          "4": "DC",
+          "5": "DC",
+          "6": "Monocyte",
+          "7": "Monocyte",
+          "8": "Monocyte"
+        }
+      },
+      {
+        "clusters": ["3", "15", "21"],
+        "n_pcs": 20,
+        "resolution": 0.4,
+        "map": {
+          "0": "CD8_T",
+          "1": "CD8_T",
+          "2": "CD8_T",
+          "3": "CD8_T",
+          "4": "CD8_T",
+          "5": "gd_T"
+        }
+      }
+    ]
+  },
+  "human": {
+    "notes": "Naive CD8_T cleanly separated from naive CD4_T via subclustering cl0+cl8; cytotoxic CD8_T and NK separated inside cl18. No gd_T (TRDC/TRGC absent from shared v2/v3 genes) or Granulocyte (only 22 cells in cl24) annotated.",
+    "cluster_map": {
+      "1": "CD4_T",
+      "2": "CD8_T",
+      "3": "CD8_T",
+      "4": "Monocyte",
+      "5": "NK",
+      "6": "B_cell",
+      "7": "DC",
+      "9": "Platelet_Debris",
+      "10": "CD4_T",
+      "11": "Monocyte",
+      "12": "DC",
+      "13": "Unknown",
+      "14": "Plasma",
+      "15": "B_cell",
+      "16": "Doublet",
+      "17": "CD8_T",
+      "19": "CD8_T",
+      "20": "NK",
+      "21": "Monocyte",
+      "22": "Monocyte",
+      "23": "DC",
+      "24": "LowQC"
+    },
+    "subclusters": [
+      {
+        "clusters": ["0", "8"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "CD8_T",
+          "1": "CD4_T",
+          "2": "CD4_T",
+          "3": "CD8_T",
+          "4": "CD4_T"
+        }
+      },
+      {
+        "clusters": ["18"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "Unknown",
+          "1": "NK",
+          "2": "CD8_T",
+          "3": "NK",
+          "4": "NK",
+          "5": "Unknown"
+        }
+      }
+    ]
+  },
+  "horse": {
+    "notes": "Single GEO study (GSE148416, 7 healthy horses, ESAT counts). No pure CD3- NK cluster resolved (<80 CD3- KLRD1+/PRF1+ cells); avoided dropout-gated CTL contamination seen in v0.3.0. Basophil/Mast (cl14) and borderline Granulocyte (cl16, 54 cells) excluded.",
+    "cluster_map": {
+      "4": "B_cell",
+      "7": "Monocyte",
+      "10": "DC",
+      "11": "DC",
+      "12": "B_cell",
+      "13": "Plasma",
+      "14": "Unknown",
+      "15": "Monocyte",
+      "16": "Unknown",
+      "17": "B_cell",
+      "18": "Doublet",
+      "19": "B_cell",
+      "20": "B_cell",
+      "21": "B_cell"
+    },
+    "subclusters": [
+      {
+        "clusters": ["0", "1", "2", "3", "5", "6", "8", "9"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "CD4_T",
+          "1": "CD4_T",
+          "2": "Unknown",
+          "3": "Unknown",
+          "4": "CD4_T",
+          "5": "CD8_T",
+          "6": "Unknown",
+          "7": "gd_T"
+        }
+      }
+    ]
+  },
+  "dog": {
+    "notes": "Multi-study (GSE301630 6 healthy dogs + GSE313451 2 individual non-Leishmania control dogs HC/H3; pb_r=0.9447). Excluded GSE225599 (CanFam3.1) due to severe annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated). Canine CD4+ neutrophils verified across 8/8 dogs in both studies (cl4, cl8, cl13, cl16). Pure CD3- NK cells remained unresolvable from CD8A+ CD8B+ CTLs in both studies (cl1, cl20), so both are honestly annotated as CD8_T. Plasma and DC derive primarily from GSE301630. No gd_T annotated.",
+    "cluster_map": {
+      "1": "CD8_T",
+      "2": "Unknown",
+      "4": "Granulocyte",
+      "5": "B_cell",
+      "6": "Doublet",
+      "8": "Granulocyte",
+      "9": "Unknown",
+      "10": "DC",
+      "11": "Monocyte",
+      "12": "Monocyte",
+      "13": "Granulocyte",
+      "14": "Plasma",
+      "15": "Platelet_Debris",
+      "16": "Granulocyte",
+      "17": "Unknown",
+      "20": "CD8_T",
+      "22": "Unknown"
+    },
+    "subclusters": [
+      {
+        "clusters": ["0", "3", "7"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "Unknown",
+          "1": "Unknown",
+          "2": "CD4_T",
+          "3": "Unknown",
+          "4": "CD4_T",
+          "5": "Unknown"
+        }
+      },
+      {
+        "clusters": ["21"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "CD4_T",
+          "1": "Unknown",
+          "2": "CD4_T",
+          "3": "Unknown",
+          "4": "CD4_T",
+          "5": "Unknown"
+        }
+      },
+      {
+        "clusters": ["19"],
+        "n_pcs": 20,
+        "resolution": 0.6,
+        "map": {
+          "0": "B_cell",
+          "1": "Unknown",
+          "2": "B_cell",
+          "3": "B_cell",
+          "4": "B_cell",
+          "5": "Unknown",
+          "6": "Unknown"
+        }
+      },
+      {
+        "clusters": ["18"],
+        "n_pcs": 20,
+        "resolution": 0.6,
+        "map": {
+          "0": "Monocyte",
+          "1": "Monocyte",
+          "2": "Unknown",
+          "3": "Monocyte",
+          "4": "Monocyte",
+          "5": "Monocyte"
+        }
+      }
+    ]
+  },
+  "chicken": {
+    "notes": "Strictly unstimulated baseline (4 independent birds: GSE220071 Mock + GSE224329 S1-S3; post-vaccine In4/Live4 dropped; GSE224329 S4 dropped as technical duplicate of S3 sharing 4890/4893 exact barcodes, pseudobulk r=0.999991). exclude_isgs=True applied because GSE220071 Mock thrombocytes had elevated basal ISGs (IFI6=3.72 vs 0.13 in GSE224329). No separate FLT3+ DC cluster present (FLT3 detected in 0.17% of cells).",
+    "exclude_isgs": true,
+    "exclude_donors": ["chicken_GSE224329_S4"],
+    "cluster_map": {
+      "0": "Thrombocyte",
+      "1": "Thrombocyte",
+      "3": "B_cell",
+      "4": "Doublet",
+      "6": "Erythrocyte",
+      "7": "Monocyte",
+      "8": "Proliferating",
+      "9": "Unknown",
+      "14": "B_cell",
+      "15": "B_cell",
+      "16": "Monocyte",
+      "18": "Unknown",
+      "19": "Thrombocyte",
+      "20": "Unknown",
+      "21": "Erythrocyte"
+    },
+    "subclusters": [
+      {
+        "clusters": ["2", "5", "10", "11", "12", "13", "17"],
+        "n_pcs": 20,
+        "resolution": 0.5,
+        "map": {
+          "0": "CD4_T",
+          "1": "CD8_T",
+          "2": "gd_T",
+          "3": "CD8_T",
+          "4": "Unknown",
+          "5": "CD4_T",
+          "6": "CD4_T",
+          "7": "gd_T",
+          "8": "CD8_T"
+        }
+      }
+    ]
+  }
+}

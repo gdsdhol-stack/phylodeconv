@@ -1,0 +1,405 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% Ensure unsrtnat renders DOIs as clickable links
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{Phylogenetically Reconciled, Cell-Size-Calibrated Bulk Immune Deconvolution Across Eleven Vertebrate Species}}
+
+\author{%
+  Gagandeep Singh$^{1,\ast}$\\[4pt]
+  \small $^{1}$[Department and Institution, City, State/Country]\\
+  \small $^{\ast}$Correspondence: \texttt{[correspondence@institution.edu]}; ORCID: \href{https://orcid.org/0000-0003-3260-2631}{0000-0003-3260-2631}
+}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Computational deconvolution of bulk transcriptomes is widely used to infer immune cell composition in clinical and translational cohorts, yet existing frameworks—including CIBERSORTx, DWLS, MuSiC, quanTIseq, and OmicVerse—remain constrained by human- and mouse-centric signature matrices, uncorrected leukocyte mRNA content (cell-size) bias in whole blood, droplet single-cell RNA-seq (scRNA-seq) granulocyte omission, cross-platform microarray distortion, and web-portal licensing barriers. These gaps disproportionately impede comparative immunology and preclinical research in non-murine models—dogs, swine, cattle, horses, Syrian hamsters, guinea pigs, small ruminants, and chickens—where mice fail to capture key disease phenotypes, validated flow cytometry antibodies are scarce, and longitudinal scRNA-seq is prohibitively expensive. Here we present \texttt{phylodeconv} v0.8.0, an open-source, self-contained Python framework for phylogenetically reconciled, cell-size-calibrated bulk immune deconvolution across eleven vertebrate species. Anchored on a curated 39-donor, 12-series, 7-vertebrate baseline scRNA-seq atlas (297,410 raw; 230,986 annotated immune cells) mapped into a strict 1:1 human ortholog namespace, \texttt{phylodeconv} combines Negative-Binomial variance-weighted primal linear $\nu$-SVR and fast 6-point DWLS solvers with explicit leukocyte mRNA cell-size scaling, a zero-leakage upper-quartile ($q_{75}$) 15-marker granulocyte tissue gate, selective cross-species spike capping, and opt-in modules for tumor microenvironment (TME) unknown purity, parent-constrained 17-subset human resolution, microarray calibration, and collinearity-guarded cell-type expression purification. Across internal human ground-truth cohorts, \texttt{phylodeconv} v0.8.0 achieves $r = 0.9847$, $\text{RMSE} = 0.0559$, and Lin's $\text{CCC} = 0.9844$ on whole blood (GSE253782, $n = 73$), $r = 0.8835$ and $\text{RMSE} = 0.0541$ on PBMCs (GSE107572, $n = 9$), and 19/27 clinical complete blood count (CBC) checks across eight multi-species cohorts (9/9 Cornell canine checks). Critically, on three strictly independent external cohorts totaling $n = 255$ samples with author-published CIBERSORTx outputs, off-the-shelf \texttt{phylodeconv} v0.8.0 (6-mammal panel) tracks sample-level variation strongly ($r = 0.76$--$0.97$ across major lineages) while decisively outperforming published CIBERSORTx against clinical CBC reference intervals in human whole blood (GSE231409: 3/3 vs.\ 0/3 lineages in-reference; 100\%/80\%/93\% individual samples in-reference) and canine whole blood (Canine\_WB\_ZT135292: NuSVR 3/3 Merck and 3/3 Cornell vs.\ 0/3 Merck and 1/3 Cornell), while matching 3/3 bounds with higher per-sample coverage (94.7\% vs.\ 76.3--84.2\%) on human COVID-19 PBMCs (GSE157859).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Quantifying immune cell composition across longitudinal clinical cohorts, vaccine trials, and translational animal studies is central to modern immunology, oncology, and infectious disease research. Although multiparameter flow cytometry, mass cytometry, and single-cell RNA sequencing (scRNA-seq) directly profile cellular states, they require intact viable cells, validated lineage-specific antibody panels, and substantial per-sample reagent budgets that preclude routine deployment across large retrospective biobanks or multi-timepoint whole-blood cohorts. Bulk RNA sequencing and archival expression microarrays, by contrast, remain inexpensive, high-throughput, and compatible with field-stabilized PAXgene or Tempus blood tubes, driving more than a decade of algorithmic development in digital cytometry \citep{newman2015,newman2019,cobos2023,white2024dream}.
+
+\subsection{Current Landscape of Bulk Transcriptomic Deconvolution}
+\label{sec:landscape}
+
+First-generation signature-based methods established linear mixture modeling for immune enumeration. CIBERSORT introduced $\nu$-support vector regression ($\nu$-SVR) with the microarray-derived LM22 human leukocyte matrix \citep{newman2015}, and CIBERSORTx extended this framework to scRNA-seq-derived signatures, cross-platform batch correction (B-mode and S-mode via ComBat), and high-resolution cell-type-specific gene expression purification \citep{newman2019}. Subsequent reference-based estimators introduced complementary mathematical formulations: Dampened Weighted Least Squares (DWLS) iteratively reweights genes to balance rare and abundant lineages \citep{tsoucas2019}; MuSiC weights genes by inverse cross-subject variance across multi-donor scRNA-seq references \citep{wang2019}; ABIS empirically scaled human PBMC RNA-seq signatures by per-cell mRNA abundance \citep{monaco2019}; and quanTIseq combined constrained least squares with explicit mRNA-content scaling and an uncharacterized (``Other'') fraction for human tumor microenvironments \citep{finotello2019}. For murine immunology, seq-ImmuCC \citep{chen2018}, mMCP-counter \citep{petitprez2020}, and the mouse extension of \texttt{immunedeconv} \citep{merotto2024} provided dedicated mouse immune signatures.
+
+More recent platforms have expanded toward deep learning, unified benchmarking, and specialized bias correction. TAPE uses a tissue-adaptive deep autoencoder to couple deconvolution with cell-type expression reconstruction \citep{chen2022}, while OmicVerse integrates bulk-to-single-cell bridges such as BulkTrajBlend alongside general single-cell analysis workflows \citep{zeng2024}. Community meta-frameworks including \texttt{omnideconv} \citep{dietrich2026}, the Tumor Deconvolution DREAM Challenge \citep{white2024dream}, and multi-assay real-bulk benchmarks \citep{cobos2023,hu2024,huukimyers2025,li2026} have systematically evaluated estimator accuracy, while Harp addressed platform-independent reference calibration across microarray and RNA-seq technologies \citep{nozari2025} and both \texttt{lute} \citep{maden2025} and transcriptome-size normalization frameworks \citep{lu2025} formalized the quantitative impact of cell-size (total mRNA) variation on bulk mixtures.
+
+\subsection{Persistent Methodological and Translational Knowledge Gaps}
+\label{sec:gaps}
+
+Despite these advances, five interconnected gaps limit the accuracy and generalizability of existing packages in real-world whole-blood, clinical, and multi-species transcriptomics:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Human- and mouse-centric species lock-in.} Nearly every widely used reference signature targets \textit{Homo sapiens} or \textit{Mus musculus}. Direct application of human LM22 or murine signatures to non-model vertebrates fails because of orthology loss, gene-symbol nomenclature mismatches, and bona fide evolutionary divergence in leukocyte markers—for example, constitutive \textit{CD4} expression on canine neutrophils \citep{ammons2023}, elevated circulating $\gamma\delta$ T-cell fractions in swine and ruminants \citep{herrerauribe2021,wilson2025}, and nucleated thrombocytes in birds \citep{hartle2024,zhang2024}.
+  \item \textbf{Uncorrected leukocyte mRNA cell-size bias in whole blood.} Linear deconvolution in gene-expression space estimates \emph{mRNA fractions}, not \emph{cell-count fractions}. Circulating granulocytes (primarily neutrophils) carry roughly 3--5$\times$ less total mRNA per cell than lymphocytes and monocytes \citep{monaco2019,liu2024,lu2025,maden2025}. Consequently, solvers operating without explicit cell-size calibration routinely infer 15--35\% granulocytes in healthy adult human or canine whole blood—far below physiological clinical CBC intervals (46--81\% in human adults; 58--90\% in dogs)—while artificially inflating lymphocytes and monocytes.
+  \item \textbf{Droplet scRNA-seq granulocyte omission and cross-platform grafting failure.} Standard Ficoll-Paque PBMC isolation removes neutrophils prior to sequencing, and even in whole-blood droplet scRNA-seq, fragile low-RNA neutrophils suffer severe capture dropout unless specialized fixation protocols are used \citep{hatje2024,liu2024}. As a result, single-species scRNA-seq references for humans, horses, and swine lack reliable granulocyte columns. Conversely, naively grafting sorted bulk RNA-seq neutrophils onto droplet scRNA-seq PBMC signatures introduces severe platform- and annotation-driven gene dropouts and extreme count spikes that corrupt deconvolution across multiple lineages.
+  \item \textbf{Cross-platform microarray distortion, batch-correction circularity, and tumor microenvironment (TME) unknown inflation.} Applying RNA-seq signatures directly to log$_2$-transformed archival microarrays causes catastrophic rank inversion unless intensity scale and platform shift are properly harmonized \citep{nozari2025}. Similarly, fitting empirical Bayes batch correction (ComBat) across an entire evaluation cohort before checking fit quality can mask out-of-domain failures, while computing uncharacterized solid-tumor fractions as a naive residual ($1 - \sum_k \hat{f}_k$) systematically produces large false-positive ``Unknown'' estimates on pure leukocyte cohorts \citep{finotello2019,hanamura2026}.
+  \item \textbf{Licensing, portal, and computational-reproducibility barriers.} CIBERSORTx requires institutional registration, gated web-portal submission or credentialed Docker tokens, and manual parameter curation—limiting automated, offline, privacy-preserving, or multi-species bioinformatic pipelines.
+\end{enumerate}
+
+\subsection{Why Multi-Species Preclinical Deconvolution Is Essential and How \texttt{phylodeconv} Fills the Gap}
+\label{sec:multispecies_rationale}
+
+Preclinical animal models are indispensable for vaccine development, immunotoxicology, host--pathogen discovery, and translational oncology, yet inbred laboratory mice frequently fail to recapitulate human viral tropism, innate effector dynamics, metabolic aging, or outbred immunogenetic diversity \citep{shifflett2019,yoshida2019}. Consequently, translational pipelines rely heavily on diverse non-murine vertebrates: Syrian hamsters (\textit{Mesocricetus auratus}) for respiratory viral pathogenesis and immuno-oncology \citep{nouailles2021,singer2025}, guinea pigs (\textit{Cavia porcellus}) for filovirus vaccine protection and mucosal immunity \citep{subramani2025,shifflett2019,veselenak2014}, companion dogs (\textit{Canis lupus familiaris}) for spontaneous aging and comparative oncology \citep{ammons2023}, swine (\textit{Sus scrofa}) and cattle (\textit{Bos taurus}) for large-animal vaccine and respiratory infectious disease modeling \citep{herrerauribe2021,wilson2025,khan2026}, horses (\textit{Equus caballus}) for hepacivirus and equine immunology \citep{patel2021,tomlinson2021}, small ruminants (\textit{Capra hircus}, \textit{Ovis aries}) for bacterial and vaccine pathology \citep{an2026}, and chickens (\textit{Gallus gallus}) for avian immunology and zoonotic influenza surveillance \citep{hartle2024,zhang2024}.
+
+In nearly all of these non-murine species, however, researchers face an acute experimental bottleneck: commercial flow cytometry monoclonal antibodies targeting canonical immune lineages are scarce, expensive, or exhibit unreliable cross-species reactivity \citep{hartle2024,khan2026}, while running scRNA-seq across dozens to hundreds of longitudinal whole-blood samples remains financially prohibitive and technically prone to granulocyte loss \citep{hatje2024}.
+
+\texttt{phylodeconv} v0.8.0 directly fills these methodological and translational gaps within a single, zero-portal, open-source Python package. Rather than forcing every species into a single human signature or requiring users to construct bespoke scRNA-seq references for every organism, \texttt{phylodeconv} reconciles seven rigorously curated vertebrate baseline scRNA-seq atlases across an evolutionary divergence tree (TimeTree 5 \citep{kumar2022}) inside a strict 1:1 human ortholog namespace—enabling both reference-anchored deconvolution for seven species and zero-shot cross-species deconvolution for four additional preclinical and agricultural mammals (hamster, guinea pig, goat, and sheep; eleven vertebrates total). Crucially, \texttt{phylodeconv} v0.8.0 resolves whole-blood hematology bias through explicit leukocyte mRNA cell-size scaling, separates PBMC from whole-blood samples via a zero-leakage conserved 15-marker $q_{75}$ granulocyte gate paired with selective cross-species $q_{95}$ spike capping, solves primal linear $\nu$-SVR and fast 6-point DWLS without convergence failures, and provides modular opt-in capabilities for TME unknown purity estimation, 3-level parent-constrained 17-subset human profiling, microarray auto-detection and calibration, and collinearity-guarded cell-type differential expression.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Curated 7-Vertebrate Baseline Atlas and 11-Species Phylogenetic Architecture}
+\label{sec:atlas}
+
+\texttt{phylodeconv} v0.8.0 is built upon a uniformly processed, quality-audited baseline immune scRNA-seq atlas spanning 39 healthy or specific-pathogen-free (SPF) donors across 12 unique Gene Expression Omnibus (GEO) series and seven vertebrate species (297,410 raw cells; 278,927 post-QC cells [93.79\% retention]; 230,986 annotated circulating immune cells; \Cref{fig:arch,tab:atlas}). Thirteen additional candidate donors were explicitly audited and excluded from signature construction to prevent disease-state or genome-annotation contamination. Notably, seven canine donors from GSE225599 \citep{ammons2023} were excluded after quality control revealed a CanFam3.1 transcript-annotation artifact in which \textit{CD79A}—a canonical B-cell receptor subunit—was quantified at 6,652 counts per million (CPM) across 100\% of annotated canine T cells; replacing GSE225599 with clean healthy canine cohorts (GSE301630 and GSE313451; 8 donors, 29,881 annotated cells) eliminated B/T lineage cross-talk and yielded a well-conditioned canine ortholog signature ($\kappa_{\text{norm}} = 2.28$).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{assets/fig1_architecture_and_atlas.png}
+  \caption{\textbf{Architecture and curated multi-species reference atlas of \texttt{phylodeconv} v0.8.0.}
+  \textbf{a}, End-to-end algorithmic pipeline showing platform auto-detection, strict 1:1 human ortholog mapping across 11 vertebrates, conserved 15-marker $q_{75}$ granulocyte tissue gating with selective cross-species $q_{95}$ spike capping, phylogenetic reconciliation via TimeTree 5 divergence distances ($\tau = 45$ Mya), NB variance-weighted solvers (primal $\nu$-SVR, 6-point DWLS, MuSiC, NNLS), leukocyte mRNA cell-size calibration, and four opt-in modular v0.8.0 extensions.
+  \textbf{b}, Donor, GEO series, and annotated immune cell counts across the 39 included baseline donors (230,986 annotated cells across 7 vertebrate species; 13 excluded donors audited separately) and 4 additional zero-shot ortholog-mapped preclinical/livestock species.
+  \textbf{c}, Built-in ortholog signature dimensions ($G \times K$) and 2-norm condition numbers (column-normalized $\kappa_{\text{norm}}$ and Negative-Binomial-weighted $\kappa_{wz}$) across the seven baseline species and \texttt{pan\_mammal}.}
+  \label{fig:arch}
+\end{figure}
+
+Each reference species provides both a native-symbol signature and a strict 1:1 human ortholog signature, alongside a 5-lineage \texttt{pan\_mammal} ortholog matrix ($150 \times 5$, $\kappa_{\text{norm}} = 1.83$) and a 17-subset human hierarchy matrix (\texttt{human\_fine17}, $713 \times 17$, $\kappa_{\text{raw}} = 112.94$, $\kappa_{\text{norm}} = 16.76$) built exclusively from 110 FACS-sorted immune profiles in GSE107011 \citep{monaco2019} with all 13 bulk PBMC samples strictly held out (\Cref{tab:atlas}). Four additional preclinical and livestock mammals lacking built-in baseline scRNA-seq atlases—Syrian hamster (\textit{M.\ auratus}), guinea pig (\textit{C.\ porcellus}), goat (\textit{C.\ hircus}), and sheep (\textit{O.\ aries})—are supported out of the box via 1:1 human ortholog mapping and phylogenetic borrowing from their nearest evolutionary relatives (e.g., mouse for hamster/guinea pig \citep{montgelard2008,babarinde2020}; cattle and swine for goat/sheep \citep{kumar2022}).
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{Curated 7-vertebrate baseline scRNA-seq reference atlas and signature matrices in \texttt{phylodeconv} v0.8.0.} Included healthy/SPF donors, GEO series provenance, cell counts (raw, post-QC, and annotated immune cells), native and 1:1 human ortholog signature dimensions ($G \times K$), and column-normalized matrix condition numbers ($\kappa_{\text{norm}}$). Four additional mammals (hamster, guinea pig, goat, sheep) are supported zero-shot via ortholog phylogenetic reconciliation.}
+\label{tab:atlas}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c l r r r c c c l@{}}
+\toprule
+\textbf{Species / Matrix} & \textbf{Donors} & \textbf{GEO Series} & \textbf{Raw Cells} & \textbf{Post-QC} & \textbf{Annotated} & \textbf{Native ($G\times K$)} & \textbf{Ortholog ($G\times K$)} & \textbf{Orth. $\kappa_{\text{norm}}$} & \textbf{Lineages ($K$)} \\
+\midrule
+Human (\textit{H.\ sapiens}) & 7 & GSE135779, GSE220297 & 65,757 & 64,697 & 64,008 & $210\times 7$ & $210\times 7$ & 9.97 & B, CD4, CD8, DC, Mono, NK, Plasma \\
+Cattle (\textit{B.\ taurus}) & 4 & GSE166245, GSE338587 & 46,977 & 46,492 & 40,808 & $270\times 9$ & $270\times 9$ & 17.48 & + Granulocyte, $\gamma\delta$ T \\
+Dog (\textit{C.\ familiaris}) & 8 & GSE301630, GSE313451 & 43,002 & 42,462 & 29,881 & $280\times 7$ & $420\times 7$ & 2.28 & B, CD4, CD8, DC, Gran, Mono, Plasma \\
+Mouse (\textit{M.\ musculus}) & 5 & GSE343642, GSE353538 & 40,708 & 35,082 & 29,325 & $393\times 8$ & $315\times 8$ & 5.62 & B, CD4, CD8, DC, Gran, Mono, NK, $\gamma\delta$ T \\
+Swine (\textit{S.\ scrofa}) & 4 & GSE164263, GSE220297 & 39,367 & 31,535 & 24,494 & $320\times 8$ & $320\times 8$ & 4.73 & B, CD4, CD8, DC, Mono, NK, Plasma, $\gamma\delta$ T \\
+Horse (\textit{E.\ caballus}) & 7 & GSE148416 & 39,922 & 37,352 & 22,339 & $705\times 7$ & $394\times 7$ & 5.75 & B, CD4, CD8, DC, Mono, Plasma, $\gamma\delta$ T \\
+Chicken (\textit{G.\ gallus}) & 4 & GSE220071, GSE224329 & 21,677 & 21,307 & 20,131 & $180\times 6$ & $180\times 6$ & 4.65 & B, CD4, CD8, Mono, Thrombocyte, $\gamma\delta$ T \\
+\midrule
+\textbf{Atlas Total (7 spp.)} & \textbf{39} & \textbf{12 unique series} & \textbf{297,410} & \textbf{278,927} & \textbf{230,986} & --- & --- & --- & 13 additional donors audited \& excluded \\
+\midrule
+\texttt{pan\_mammal} & --- & Cross-mammal core & --- & --- & --- & --- & $150\times 5$ & 1.83 & B, CD4, CD8, DC, Mono \\
+\texttt{human\_fine17} & 4 & GSE107011 (110 sorted) & --- & --- & --- & $713\times 17$ & --- & 16.76 & 17 subsets (13 bulk PBMCs held out) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Internal Training, Development Validation, and Negative Graft Ablation}
+\label{sec:internal}
+
+To prevent test-set leakage, algorithm calibration and solver engineering were conducted strictly on internal reference matrices and an eight-cohort internal development suite ($n = 266$ samples spanning human whole blood, human PBMCs, human laboratory mixtures, canine whole blood, swine whole blood, and equine PBMCs), keeping all external CIBERSORTx cohorts completely untouched until final evaluation.
+
+\paragraph{Human FACS and CBC ground-truth accuracy.}
+Across human cohorts with matched flow cytometry or automated clinical CBC ground truth (\Cref{tab:internal}), integrating leukocyte cell-size scaling (\texttt{Granulocyte} $= 0.3$, \texttt{Monocyte/DC} $= 1.5$, \texttt{Lymphocytes/Plasma} $= 1.0$), primal linear $\nu$-SVR, fast 6-point DWLS, and selective cross-species spike capping drove dramatic improvements from v0.5.0 to v0.8.0. On whole blood from ischemic stroke patients and healthy controls (GSE253782, $n = 73$ total, 219 sample$\times$lineage observations \citep{oconnell2024}), \texttt{phylodeconv} v0.8.0 \texttt{DWLS} reached pooled 3-part Pearson $r = 0.9847$, $\text{RMSE} = 0.0559$, and Lin's $\text{CCC} = 0.9844$ (improving over v0.5.0 \texttt{NuSVR} $\text{RMSE} = 0.1874$, $\text{CCC} = 0.7580$), while \texttt{v0.8.0 NuSVR} achieved $r = 0.9768$, $\text{RMSE} = 0.0673$, and $\text{CCC} = 0.9768$. Performance remained equally strong on the healthy baseline subset (GSE253782\_PRE, $n = 20$: \texttt{DWLS} $r = 0.9735$, $\text{RMSE} = 0.0622$, $\text{CCC} = 0.9724$; \texttt{NuSVR} $r = 0.9687$, $\text{RMSE} = 0.0673$, $\text{CCC} = 0.9683$). On human PBMCs with 7-lineage flow cytometry (GSE107572, $n = 9$ \citep{finotello2019}), \texttt{v0.8.0 DWLS} achieved pooled 7-lineage $r = 0.8835$, $\text{RMSE} = 0.0541$, and $\text{CCC} = 0.8775$ (\texttt{NuSVR} $r = 0.8742$, $\text{RMSE} = 0.0617$, $\text{CCC} = 0.8580$)—less than half the error reported for CIBERSORTx on the identical nine donors ($\text{SD}(\text{pred}-\text{true}) = 0.12$, implying $\text{RMSE} \ge 0.12$ \citep{chiu2023hascad}). On human controlled laboratory RNA mixtures (GSE297720, $n = 14$), \texttt{v0.8.0 DWLS} attained pooled 4-lineage $r = 0.8292$, $\text{RMSE} = 0.1027$, and $\text{CCC} = 0.8265$. Across all 266 internal samples, all four solvers executed with zero \texttt{ConvergenceWarning}s (\texttt{NNLS} 7.98\,s, \texttt{MuSiC} 17.98\,s, \texttt{DWLS} 21.42\,s, \texttt{NuSVR} 262.24\,s).
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{Internal development validation of \texttt{phylodeconv} v0.8.0 across human FACS/CBC cohorts and multi-species clinical CBC checks.} Pooled human concordance metrics (Pearson $r$, Spearman $\rho$, RMSE in fraction units [0--1], Lin's CCC) compare all four v0.8.0 solvers under default phylogenetic mode (\texttt{phylo\_hier}) alongside cross-version progression from v0.5.0.}
+\label{tab:internal}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l c r c c c c@{}}
+\toprule
+\textbf{Internal Cohort (Ground Truth)} & \textbf{Config / Solver} & \textbf{Evaluated Scope} & \textbf{Obs.\ ($N$)} & \textbf{Pearson $r$} & \textbf{Spearman $\rho$} & \textbf{RMSE (frac)} & \textbf{Lin's CCC} \\
+\midrule
+GSE253782 Human WB ($n=73$, CBC) & v0.5.0 NuSVR & \texttt{POOLED\_3PART} & 219 & --- & --- & 0.1874 & 0.7580 \\
+ & v0.8.0 DWLS & \texttt{POOLED\_3PART} & 219 & \textbf{0.9847} & \textbf{0.9034} & \textbf{0.0559} & \textbf{0.9844} \\
+ & v0.8.0 NuSVR & \texttt{POOLED\_3PART} & 219 & 0.9768 & 0.8075 & 0.0673 & 0.9768 \\
+ & v0.8.0 MuSiC & \texttt{POOLED\_3PART} & 219 & 0.9591 & 0.7314 & 0.0994 & 0.9544 \\
+ & v0.8.0 NNLS & \texttt{POOLED\_3PART} & 219 & 0.9261 & 0.6692 & 0.1203 & 0.9139 \\
+\addlinespace[3pt]
+GSE253782\_PRE Human WB ($n=20$, CBC) & v0.8.0 DWLS & \texttt{POOLED\_3PART} & 60 & \textbf{0.9735} & \textbf{0.9545} & \textbf{0.0622} & \textbf{0.9724} \\
+ & v0.8.0 NuSVR & \texttt{POOLED\_3PART} & 60 & 0.9687 & 0.9388 & 0.0673 & 0.9683 \\
+\addlinespace[3pt]
+GSE107572 Human PBMC ($n=9$, FACS) & v0.8.0 DWLS & \texttt{POOLED\_7ALL} & 63 & \textbf{0.8835} & \textbf{0.8404} & \textbf{0.0541} & \textbf{0.8775} \\
+ & v0.8.0 NuSVR & \texttt{POOLED\_7ALL} & 63 & 0.8742 & 0.7998 & 0.0617 & 0.8580 \\
+ & v0.8.0 NNLS & \texttt{POOLED\_7ALL} & 63 & 0.8504 & 0.7666 & 0.0605 & 0.8447 \\
+ & v0.8.0 MuSiC & \texttt{POOLED\_7ALL} & 63 & 0.8042 & 0.8022 & 0.0739 & 0.7922 \\
+\addlinespace[3pt]
+GSE297720 Human Lab-Mix ($n=14$, known) & v0.8.0 DWLS & \texttt{POOLED\_4ALL} & 56 & \textbf{0.8292} & \textbf{0.8697} & \textbf{0.1027} & \textbf{0.8265} \\
+ & v0.8.0 NNLS & \texttt{POOLED\_4ALL} & 56 & 0.7724 & 0.8183 & 0.1117 & 0.7712 \\
+ & v0.8.0 MuSiC & \texttt{POOLED\_4ALL} & 56 & 0.7609 & 0.7966 & 0.1184 & 0.7597 \\
+ & v0.8.0 NuSVR & \texttt{POOLED\_4ALL} & 56 & 0.6823 & 0.8015 & 0.1668 & 0.6514 \\
+\midrule
+\multicolumn{8}{@{}l@{}}{\textbf{Multi-species clinical CBC checks (8 cohorts, $n=266$ samples; 27 Merck/NCBI checks, 9 Cornell dog checks):}} \\
+\multicolumn{8}{@{}l@{}}{v0.5.0 NuSVR: 9/27 Merck (mean $|\Delta| = 12.02$\,pp), 1/9 Cornell, 27 warnings. \quad v0.8.0 DWLS: \textbf{19/27} Merck (mean $|\Delta| = 2.44$\,pp), 7/9 Cornell, 0 warnings, 21.42\,s.} \\
+\multicolumn{8}{@{}l@{}}{v0.8.0 NuSVR: \textbf{19/27} Merck (mean $|\Delta| = 2.58$\,pp), \textbf{9/9} Cornell (0.00\,pp), 0 warnings, 262.24\,s.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Negative cross-platform graft ablation and Issue 1 resolution.}
+During v0.8.0 development, we tested whether porcine whole-blood granulocyte sensitivity could be improved by grafting bulk RNA-seq purified resting porcine neutrophils (GSE148236, 6 zero-hour samples) onto the matched 10x scRNA-seq porcine PBMC reference \citep{herrerauribe2021}. That controlled ablation produced an instructive negative result: eight canonical neutrophil markers (\textit{CSF3R}, \textit{S100A8}, \textit{CXCR2}, \textit{CRISPLD2}, \textit{DHRS9}, \textit{IL1RN}, \textit{LRG1}, and \textit{CD24}) were missing from the GSE148236 gene annotation, leaving the grafted porcine \texttt{Granulocyte} column at 0.0 CPM for \textit{CSF3R} and \textit{S100A8} (while porcine \texttt{Monocyte} retained 376.6 and 526.9 CPM, respectively) alongside a 72.0$\times$ \textit{S100A9} outlier spike (14,472.4 vs.\ $p_{95} = 201.0$). Because swine receives $\sim$62--67\% phylogenetic weight on porcine targets and contributes cross-species weight to human targets, this hybrid graft degraded \emph{both} human whole blood (GSE253782 \texttt{DWLS} RMSE worsened from 0.0559 to 0.0689) and swine whole blood (GSE289859 \texttt{DWLS} granulocytes fell from 28.73\% to 15.9--18.9\%).
+
+We therefore retained the unpolluted 10x porcine PBMC signature ($320 \times 8$) and resolved cross-species whole-blood granulocyte estimation through two zero-leakage reference-derived mechanisms: (i) an upper-quartile ($q_{75}$) granulocyte gate across 15 conserved granulocyte markers calibrated exclusively on built-in \texttt{mouse}, \texttt{dog}, and \texttt{cattle} signatures ($\text{LO} = 5.498$, $\text{HI} = 6.901$, floor $= 0.05$), cleanly separating PBMCs (GSE107572 gate $= 0.000$; equine GSE158753 gate $= 0.005$) from whole blood (human/dog $= 0.971$--$1.000$; swine GSE289859 $= 0.947$; swine GSE75304 D0 $= 0.665$, D2 $= 1.000$) even when only 8/15 orthologs map; and (ii) selective cross-species $q_{95}$ spike capping applied only to borrowed whole-blood references (\texttt{sp != target\_species} when $\text{median}(\text{gate}) > 0.25$). Together, these changes lifted multi-species clinical CBC alignment from 9/27 (mean $|\Delta| = 12.02$\,pp in v0.5.0) to 19/27 Merck/NCBI checks (mean $|\Delta| = 2.44$\,pp \texttt{DWLS}, 2.58\,pp \texttt{NuSVR}), placed all 3/3 lineages of porcine whole blood GSE289859 ($n = 12$) inside Merck bounds (\texttt{DWLS} granulocytes $28.73 \pm 8.28\%$ vs.\ 28.5--59.0\% Merck), lifted GSE75304 D0 swine granulocytes 3.2$\times$--8.9$\times$ while capturing the acute PRRSV Day-2 neutrophilia surge ($+22.98$\,pp, $p = 3.12 \times 10^{-5}$), and achieved 9/9 Cornell AHDC ADVIA 2120 checks for canine whole blood (\texttt{NuSVR}, mean $|\Delta| = 0.00$\,pp).
+
+\subsection{Validation of Opt-In Modular v0.8.0 Extensions}
+\label{sec:modular}
+
+To support solid-tumor profiling, high-resolution human immunology, archival microarrays, and cell-type-specific transcriptomics without compromising whole-blood defaults, \texttt{phylodeconv} v0.8.0 introduces four opt-in modules validated in \Cref{fig:internal}:
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{assets/fig2_internal_and_modular_validation.png}
+  \caption{\textbf{Internal validation and opt-in modular extension benchmarks for \texttt{phylodeconv} v0.8.0.}
+  \textbf{a}, Cross-version \texttt{DWLS} RMSE progression (v0.6.0, v0.7.0, v0.8.0) on human ground-truth cohorts: whole blood (GSE253782, $n = 73$; baseline PRE, $n = 20$), PBMCs (GSE107572, $n = 9$), and laboratory mixtures (GSE297720, $n = 14$).
+  \textbf{b}, Cross-species granulocyte recovery in swine whole blood (GSE289859, $n = 12$; GSE75304 D0, $n = 16$) alongside strict PBMC suppression in human (GSE107572, $n = 9$) and horse (GSE158753, $n = 7$) PBMCs relative to clinical reference intervals.
+  \textbf{c}, Issue 2A: Calibrated Huber/IRLS TME unknown estimation (\texttt{tme\_mode=True}) tracking 0--90\% solid-tumor spike-ins ($n = 54$, $r = 0.981$, $\text{CCC} = 0.918$) vs.\ uncalibrated \texttt{unknown\_only} ($r = 0.914$, $\text{CCC} = 0.716$).
+  \textbf{d}, Issue 2B: Parent-constrained 17-subset \texttt{human\_fine17} composition on strictly held-out GSE107011 bulk PBMCs ($n = 13$, machine-precision parent conservation $\max|\text{err}| = 5.55 \times 10^{-17}$).
+  \textbf{e}, Issue 2C: Microarray recovery on Illumina HumanHT-12 v4 BeadChips (GSE65133, $n = 20$, 5-lineage FACS), progressing from naive log$_2$ failure ($r = -0.29$ NuSVR, $0.53$ DWLS) through zero-shot \texttt{platform="auto"} + B-mode ($r = 0.87$) and 5-mammal leave-one-species-out ($r = 0.86$ NuSVR) to 5-fold cross-validated \texttt{calibrate\_reference} ($r = 0.92$ DWLS).
+  \textbf{f}, Issue 2D: Cell-type differential expression AUROC (\texttt{phylodeconv.purify}, $n = 60$ mixtures) comparing naive bulk DE against ridge and Empirical Bayes shrinkage (\texttt{eb\_shrink}) across \texttt{Monocyte}, \texttt{CD4\_T}, and \texttt{B\_cell}.}
+  \label{fig:internal}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Calibrated TME unknown fraction (\texttt{tme\_mode=True}).} Using asymmetric-robust Huber/IRLS fitting calibrated on 57 curated leukocyte-exclusive markers (44 present in the human PBMC signature, 57 in \texttt{human\_fine17}), \texttt{tme\_mode=True} reduced false-positive Unknown estimates on pure real PBMCs (GSE107572, $n = 9$) nearly three-fold—from $15.06 \pm 6.77\%$ (\texttt{unknown\_only}) to $5.61 \pm 4.12\%$. Across 54 solid-tumor spike-in mixtures spanning 0--90\% non-immune tumor content, \texttt{tme\_mode=True} accurately recovered true unknown purity in both full-transcriptome space ($r = 0.9809$, $\text{RMSE} = 0.1228$, $\text{CCC} = 0.9181$) and signature space ($r = 0.9903$, $\text{CCC} = 0.8579$), while simultaneously lifting \texttt{DWLS} immune-6 concordance from $\text{CCC} = 0.6619$ to $0.7586$ (\Cref{fig:internal}c).
+  \item \textbf{Parent-constrained 17-subset human hierarchy (\texttt{human\_fine17}).} Top-down simplex refinement guarantees that child subset proportions sum to locked Level-2 major lineages to floating-point precision ($\max |\sum \text{children} - \text{parent}| = 5.55 \times 10^{-17}$ to $1.11 \times 10^{-16}$) across all four solvers on both held-out GSE107011 bulk PBMCs ($n = 13$) and GSE107572 PBMCs ($n = 9$). On held-out GSE107011 PBMCs, \texttt{DWLS} recovered physiologically coherent compartments (\texttt{Monocyte\_classical} $14.95 \pm 3.55\%$, \texttt{CD8\_T\_memory} $13.38 \pm 5.57\%$, \texttt{CD4\_T\_Th1\_Th17} $12.40 \pm 4.37\%$, \texttt{B\_memory} $8.03 \pm 2.41\%$, \texttt{CD8\_T\_naive} $6.32 \pm 2.51\%$, \texttt{NK} $5.91 \pm 2.13\%$, \texttt{B\_naive} $3.29 \pm 2.75\%$, \texttt{Monocyte\_nonclassical} $3.16 \pm 1.24\%$, \texttt{mDC} $2.99 \pm 1.10\%$, \texttt{gd\_T} $2.86 \pm 0.90\%$, \texttt{CD4\_T\_Treg} $2.26 \pm 2.49\%$, \texttt{Plasmablast} $2.11 \pm 1.24\%$, \texttt{Neutrophil} $0.00\%$; \Cref{fig:internal}d). On GSE107572, \texttt{CD4\_nonTreg} achieved $r = 0.6848$ (\texttt{DWLS}) to $0.7644$ (\texttt{NNLS}), while ultra-rare \texttt{CD4\_T\_Treg} (1.01\% FACS) showed positive rank correlation ($r = 0.4215$, $\rho = 0.4125$, $\text{RMSE} = 0.0101$) but attenuated mean abundance (0.06\%).
+  \item \textbf{Microarray auto-detection, B-mode ComBat, and Harp-style calibration.} On the canonical Illumina HumanHT-12 v4 BeadChip PBMC benchmark (GSE65133, $n = 20$ donors with paired 5-lineage FACS \citep{newman2015}), passing raw log$_2$ intensities directly to RNA-seq solvers failed (\texttt{NuSVR} $r = -0.2934$, $\text{RMSE} = 0.1875$; \texttt{DWLS} $r = 0.5349$, $\text{RMSE} = 0.1256$). Enabling \texttt{platform="auto"} immediately lifted native \texttt{DWLS} to $r = 0.8468$ ($\text{RMSE} = 0.1069$, $\text{CCC} = 0.8124$), while phylogenetic reconciliation with raw-mRNA-space B-mode (\texttt{v080\_phylo\_auto\_bmode}) achieved zero-shot \texttt{DWLS} $r = 0.8728$, $\text{RMSE} = 0.0802$, and mean per-lineage $r = 0.8495$. Remarkably, 5-mammal leave-one-species-out deconvolution (zero human reference) reached \texttt{NuSVR} $r = 0.8616$, $\text{RMSE} = 0.0753$, and $\text{CCC} = 0.8445$. When paired training data are available, strictly out-of-fold 5-fold cross-validated \texttt{calibrate\_reference} \citep{nozari2025} reached \texttt{DWLS} $r = 0.9179$, $\rho = 0.8887$, $\text{RMSE} = 0.0638$, and $\text{CCC} = 0.9147$ (\texttt{NuSVR} $r = 0.8773$, $\text{RMSE} = 0.0716$; \Cref{fig:internal}e). Zero-shot cross-platform \texttt{human\_fine17} transfer on GSE65133 recovered \texttt{NK} ($r = 0.8813$), \texttt{CD8\_T} ($r = 0.8361$), \texttt{Monocyte} ($r = 0.8215$), and \texttt{B\_naive} ($r = 0.7492$), whereas \texttt{CD4\_T\_naive} (23.65\% FACS) collapsed to 0.00\% into \texttt{CD4\_T\_memory} across the RNA-seq/BeadChip probe shift, confirming the need for supervised calibration on fine T-cell states.
+  \item \textbf{Collinearity-guarded cell-type expression purification and DE (\texttt{phylodeconv.purify}).} Across 60 semi-synthetic PBMC mixtures (30 control vs.\ 30 case, 20 true cell-type-specific DEGs per lineage in \texttt{Monocyte}, \texttt{CD4\_T}, and \texttt{B\_cell} under compositional shift confounders), the intercept-free simplex variance inflation factor (VIF) diagnostic cleanly separated well-conditioned designs ($\max \text{VIF} = 6.59$, $\kappa = 9.68$) from collinear stress cohorts ($\text{VIF} = 13{,}034.5$ and $13{,}050.7$, $\kappa = 360.8$). Using \texttt{DWLS}-estimated proportions, Empirical Bayes shrinkage (\texttt{eb\_shrink}) accurately reconstructed cell-type gene expression profiles ($\log_{1p} r = 0.8967$ \texttt{Monocyte}, $0.8942$ \texttt{CD4\_T}, $0.8614$ \texttt{B\_cell}), raised DEG AUROC over naive bulk DE across every tested lineage (\texttt{Monocyte}: $0.8718 \to 0.9858$; \texttt{CD4\_T}: $0.8587 \to 0.9174$ and ridge $0.9337$; \texttt{B\_cell}: $0.5037 \to 0.7184$), and reduced false positives at $\text{BH-FDR} \le 0.05$ by 43--56\% ($100 \to 44$ in \texttt{Monocyte}, $101 \to 58$ in \texttt{CD4\_T}, $108 \to 54$ in \texttt{B\_cell}; \Cref{fig:internal}f).
+\end{itemize}
+
+\subsection{Independent Outside-Data Benchmark Against Author-Published CIBERSORTx and Species CBC Reference Intervals}
+\label{sec:external}
+
+To evaluate out-of-sample generalization without circularity or licensing barriers, we assembled three strictly external public RNA-seq cohorts totaling $n = 255$ samples that were never used in \texttt{phylodeconv} training, signature construction, or parameter calibration, and for which the original study authors published both raw/TPM expression matrices and their own CIBERSORTx deconvolution outputs: (i) human peripheral PAXgene whole blood spanning infants through older adults with and without SARS-CoV-2 infection (GSE231409, $n = 197$ blood samples, including $n = 15$ healthy uninfected adults; author LM22 B-mode output with 197/197 $P < 0.05$ \citep{hurst2025}); (ii) human acute COVID-19 PBMCs (GSE157859, $n = 38$; author S-mode PBMC output from the TAPE repository with 38/38 $P = 0$ \citep{chen2022}); and (iii) aged companion dog (\textit{C.\ lupus familiaris}) whole blood from a paired longevity-intervention trial (Canine\_WB\_ZT135292, $n = 20$ total, $n = 10$ pre-treatment baseline; author S-mode output generated using a custom canine scRNA-seq signature built from GSE225599 \citep{ammons2023}, 20/20 $P = 0$). Off-the-shelf \texttt{phylodeconv} v0.8.0 (6-mammal reference panel, \texttt{DWLS} and \texttt{NuSVR}) deconvolved all 255 samples locally in 11.16\,s (\texttt{DWLS}) and 131.42\,s (\texttt{NuSVR}) without portal credentials or cohort-specific tuning (\Cref{fig:external,tab:ext_cbc,tab:ext_conc}).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{assets/fig3_external_cibersortx_comparison.png}
+  \caption{\textbf{Independent outside-data head-to-head comparison of \texttt{phylodeconv} v0.8.0 (6-mammal panel) against author-published CIBERSORTx outputs and species clinical CBC reference intervals ($n = 255$ external samples).}
+  \textbf{a}, Sample-level concordance across human PAXgene whole blood (GSE231409, $n = 197$ \citep{hurst2025}) comparing \texttt{v0.8.0 DWLS} against author-published CIBERSORTx LM22 B-mode, showing strong within-lineage correlation (\texttt{B\_cell} $r = 0.94$, \texttt{Lymphocyte} $r = 0.91$, \texttt{Granulocyte} $r = 0.86$, \texttt{Monocyte} $r = 0.55$) alongside the leukocyte cell-size shift lifting granulocytes into the physiological range.
+  \textbf{b}, Healthy adult human whole blood (GSE231409, $n = 15$) vs.\ NCBI NBK615342 clinical CBC bounds (green bands): \texttt{v0.8.0 DWLS} and \texttt{NuSVR} pass 3/3 bounds whereas published CIBERSORTx LM22 passes 0/3.
+  \textbf{c}, Aged canine whole blood (Canine\_WB\_ZT135292, $n = 20$) vs.\ Merck and Cornell AHDC clinical CBC bounds: off-the-shelf \texttt{v0.8.0 NuSVR} passes 3/3 Merck and 3/3 Cornell bounds whereas author custom-dog CIBERSORTx S-mode passes 0/3 Merck and 1/3 Cornell.
+  \textbf{d}, Human COVID-19 PBMC subset distributions (GSE157859, $n = 38$, \texttt{tissue="pbmc"} \citep{chen2022}) comparing \texttt{v0.8.0 DWLS} and \texttt{NuSVR} against published CIBERSORTx S-mode with per-lineage Pearson $r$ values and realistic dendritic cell (DC) estimates ($2.74\%$ / $0.69\%$ vs.\ $13.43\%$).}
+  \label{fig:external}
+\end{figure}
+
+\paragraph{Human whole blood (GSE231409, $n = 197$ total; $n = 15$ healthy adults).}
+Against clinical NCBI NBK615342 adult human differential CBC bounds (Granulocyte 46--81\%, Lymphocyte 18--52\%, Monocyte 3--10\%), author-published CIBERSORTx LM22 B-mode failed all three lineages (0/3 in-reference), estimating $19.33 \pm 6.14\%$ granulocytes ($\Delta = -26.67$\,pp; 0.0\% of individual samples in-reference), $58.72 \pm 6.75\%$ lymphocytes ($\Delta = +6.72$\,pp; 26.7\% in-reference), and $17.75 \pm 3.76\%$ monocytes ($\Delta = +7.75$\,pp; 0.0\% in-reference; \Cref{tab:ext_cbc}). By contrast, \texttt{phylodeconv} v0.8.0 passed 3/3 clinical bounds for both \texttt{DWLS} ($65.85 \pm 9.64\%$ granulocytes, $26.85 \pm 8.93\%$ lymphocytes, $6.55 \pm 2.16\%$ monocytes; $\Delta = 0.00$\,pp; 100.0\%, 80.0\%, and 93.3\% of individual healthy adults inside clinical reference ranges) and \texttt{NuSVR} ($69.53 \pm 12.68\%$, $22.17 \pm 12.19\%$, and $7.81 \pm 2.38\%$; 73.3\%, 53.3\%, and 80.0\% in-reference). Despite this massive absolute calibration advantage, sample-level rank and linear variation tracked CIBERSORTx tightly across all $n = 197$ samples (\texttt{DWLS}: B cell $r = 0.9365$, Lymphocyte $r = 0.9117$ [$\rho = 0.9246$], T total $r = 0.8699$, Granulocyte $r = 0.8625$ [$\rho = 0.8770$], CD8 T $r = 0.7381$; \texttt{NuSVR}: Monocyte $r = 0.7298$, CD8 T $r = 0.7633$; \Cref{tab:ext_conc}).
+
+Furthermore, comparing uninfected young children (0--5 years, $n = 10$) against uninfected adults ($n = 16$) in GSE231409 directly tested biological dynamic range (\Cref{fig:diag}b). Human hematology undergoes a classic pediatric-to-adult crossover from lymphocyte predominance in early childhood to neutrophil predominance in adulthood. \texttt{phylodeconv} v0.8.0 captured the full physiological amplitude of this developmental shift (\texttt{DWLS}: Granulocyte $39.19\% \to 66.26\%$, $+27.07$\,pp, Mann--Whitney $p = 6.91 \times 10^{-5}$; Lymphocyte $54.54\% \to 26.45\%$, $-28.09$\,pp, $p = 3.51 \times 10^{-5}$; B cell $15.40\% \to 3.65\%$, $-11.74$\,pp, $p = 2.79 \times 10^{-5}$; \texttt{NuSVR}: Granulocyte $+34.81$\,pp, Lymphocyte $-37.99$\,pp), whereas CIBERSORTx LM22 compressed the granulocyte expansion three-fold ($10.36\% \to 19.35\%$, $+8.98$\,pp, $p = 8.18 \times 10^{-4}$) and retained lymphocyte-dominant adult averages ($58.60\%$).
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{External cohort clinical CBC reference-interval validation: \texttt{phylodeconv} v0.8.0 (6-mammal panel) vs.\ author-published CIBERSORTx outputs ($n = 255$ external samples).} Values report mean $\pm$ SD (\%), followed by the percentage of individual samples falling inside the species-specific clinical reference interval.}
+\label{tab:ext_cbc}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l c c c c@{}}
+\toprule
+\textbf{External Cohort (Ref.\ Bounds)} & \textbf{Method} & \textbf{Granulocyte (\%)} & \textbf{Lymphocyte (\%)} & \textbf{Monocyte (\%)} & \textbf{Lineages In-Ref} \\
+\midrule
+\textbf{GSE231409 Human WB} & Published CSX LM22 B-mode & $19.33 \pm 6.14$ (0.0\%) & $58.72 \pm 6.75$ (26.7\%) & $17.75 \pm 3.76$ (0.0\%) & 0 / 3 \\
+Healthy adults ($n=15$) & \textbf{v0.8.0 DWLS} & $65.85 \pm 9.64$ (\textbf{100.0\%}) & $26.85 \pm 8.93$ (\textbf{80.0\%}) & $6.55 \pm 2.16$ (\textbf{93.3\%}) & \textbf{3 / 3} \\
+\textit{NCBI: 46--81 / 18--52 / 3--10\%} & \textbf{v0.8.0 NuSVR} & $69.53 \pm 12.68$ (73.3\%) & $22.17 \pm 12.19$ (53.3\%) & $7.81 \pm 2.38$ (80.0\%) & \textbf{3 / 3} \\
+\midrule
+\textbf{Canine\_WB\_ZT135292} & Published CSX S-mode (Custom Dog) & $32.84 \pm 8.01$ (0\% / 10\%) & $35.65 \pm 4.48$ (0\% / 100\%) & $19.58 \pm 4.31$ (0\% / 0\%) & 0/3 M; 1/3 C \\
+All dogs ($n=20$) & \textbf{v0.8.0 DWLS} & $67.00 \pm 10.73$ (90\% / 95\%) & $24.09 \pm 8.82$ (30\% / 90\%) & $7.27 \pm 3.23$ (85\% / 75\%) & 2/3 M; \textbf{3/3 C} \\
+\textit{Merck (M): 58--90 / 8--21 / 2--10\%} & \textbf{v0.8.0 NuSVR} & $77.99 \pm 6.68$ (\textbf{100\%} / 80\%) & $16.89 \pm 5.25$ (\textbf{75\%} / 75\%) & $4.72 \pm 1.90$ (\textbf{95\%} / \textbf{95\%}) & \textbf{3/3 M; 3/3 C} \\
+\textit{Cornell (C): 44.1--84 / 14--45 / 2--9\%} & Pre-tx ($n=10$) CSX S-mode & $36.62 \pm 9.49$ (0\% / 20\%) & $34.58 \pm 5.86$ (0\% / 100\%) & $18.24 \pm 4.64$ (0\% / 0\%) & 0/3 M; 1/3 C \\
+ & Pre-tx ($n=10$) \textbf{v0.8.0 NuSVR} & $79.24 \pm 8.03$ (\textbf{100\%} / 70\%) & $15.71 \pm 6.54$ (\textbf{70\%} / 60\%) & $4.90 \pm 1.79$ (\textbf{100\%} / \textbf{100\%}) & \textbf{3/3 M; 3/3 C} \\
+\midrule
+\textbf{GSE157859 Human PBMC} & Published CSX S-mode (TAPE) & $0.00 \pm 0.00$ (100.0\%) & $72.43 \pm 10.04$ (84.2\%) & $14.14 \pm 9.49$ (76.3\%) & 3 / 3 (DC 13.43\%) \\
+COVID-19 ($n=38$, \texttt{tissue="pbmc"}) & \textbf{v0.8.0 DWLS} & $0.00 \pm 0.00$ (\textbf{100.0\%}) & $78.41 \pm 7.84$ (\textbf{94.7\%}) & $18.85 \pm 7.59$ (\textbf{94.7\%}) & \textbf{3 / 3} (DC 2.74\%) \\
+\textit{PBMC: 0--5 / 64.3--94.5 / 5.5--35.7\%} & \textbf{v0.8.0 NuSVR} & $0.00 \pm 0.00$ (100.0\%) & $77.61 \pm 13.85$ (76.3\%) & $21.69 \pm 13.67$ (76.3\%) & \textbf{3 / 3} (DC 0.69\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Canine whole blood (Canine\_WB\_ZT135292, $n = 20$ total; $n = 10$ baseline).}
+In aged companion dogs, the original study authors generated a custom canine CIBERSORTx S-mode signature from GSE225599 \citep{ammons2023}. Evaluated against Merck Veterinary Manual (Granulocyte 58--90\%, Lymphocyte 8--21\%, Monocyte 2--10\%) and Cornell AHDC ADVIA 2120 (44.1--84\%, 14--45\%, 2--9\%) canine hematology standards, the published custom-dog CIBERSORTx output scored 0/3 Merck and 1/3 Cornell ($32.84 \pm 8.01\%$ granulocytes, $35.65 \pm 4.48\%$ lymphocytes, $19.58 \pm 4.31\%$ monocytes, and $11.93\%$ dendritic cells; \Cref{tab:ext_cbc}). This severe miscalibration reflects both uncorrected neutrophil mRNA cell-size bias and the GSE225599 \textit{CD79A} annotation artifact independently identified during our atlas curation. In contrast, off-the-shelf \texttt{phylodeconv} v0.8.0 \texttt{NuSVR} achieved \textbf{3/3 Merck and 3/3 Cornell} across both all 20 samples ($77.99 \pm 6.68\%$ granulocytes, $16.89 \pm 5.25\%$ lymphocytes, $4.72 \pm 1.90\%$ monocytes, $0.39\%$ DC; 100\%, 75\%, and 95\% of individual dogs within Merck bounds; 9.00\,s runtime) and the 10 pre-treatment baseline dogs ($79.24 \pm 8.03\%$, $15.71 \pm 6.54\%$, $4.90 \pm 1.79\%$), while \texttt{DWLS} achieved 2/3 Merck and 3/3 Cornell ($67.00 \pm 10.73\%$ granulocytes, $24.09 \pm 8.82\%$ lymphocytes, $7.27 \pm 3.23\%$ monocytes; 0.85\,s). Sample-level concordance with the custom canine CIBERSORTx output remained high (\texttt{NuSVR}: Granulocyte $r = 0.8075$, CD8/NK $r = 0.8132$, Lymphocyte $r = 0.7643$, Monocyte $r = 0.7456$, B cell $r = 0.7151$, CD4 T $r = 0.6849$, \texttt{POOLED\_6PART} $r = 0.8410$; \texttt{DWLS}: Monocyte $r = 0.8562$, \texttt{POOLED\_6PART} $r = 0.8150$; \Cref{tab:ext_conc}).
+
+\paragraph{Human COVID-19 PBMCs (GSE157859, $n = 38$).}
+On gradient-isolated PBMCs (\texttt{tissue="pbmc"}), both \texttt{phylodeconv} v0.8.0 and author-published CIBERSORTx S-mode achieved 3/3 clinical PBMC bounds (\Cref{tab:ext_cbc}). However, \texttt{v0.8.0 DWLS} attained substantially higher per-sample in-reference coverage (100.0\% Granulocyte, 94.7\% Lymphocyte, 94.7\% Monocyte vs.\ 100.0\%, 84.2\%, and 76.3\% for CIBERSORTx) and biologically realistic circulating dendritic cell proportions ($2.74\%$ \texttt{DWLS}, $0.69\%$ \texttt{NuSVR} vs.\ $13.43\%$ inflated DC in CIBERSORTx). Sample-level concordance between \texttt{v0.8.0 DWLS} and published CIBERSORTx reached $r = 0.9707$ for Lymphocytes, $r = 0.9360$ for Monocytes, $r = 0.8911$ for total T cells, $r = 0.8556$ for CD4 T cells, $r = 0.8183$ for NK cells, $r = 0.7579$ for B cells, and $r = 0.7875$ ($\text{RMSE} = 0.0744$, $\text{CCC} = 0.7740$) pooled across all 6 PBMC lineages ($N = 228$ observations; 1.85\,s runtime; \Cref{tab:ext_conc}).
+
+\begin{table}[!t]
+\centering
+\caption{\textbf{Sample-level head-to-head concordance (Pearson $r$ / Spearman $\rho$) and local wall-clock runtime of \texttt{phylodeconv} v0.8.0 (6-mammal panel) vs.\ author-published CIBERSORTx across the three external cohorts ($n = 255$).}}
+\label{tab:ext_conc}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{GSE231409 Human WB ($n=197$)}} & \multicolumn{2}{c}{\textbf{GSE157859 Human PBMC ($n=38$)}} & \multicolumn{2}{c}{\textbf{Canine\_WB\_ZT135292 ($n=20$)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Lineage / Metric} & \textbf{DWLS ($r / \rho$)} & \textbf{NuSVR ($r / \rho$)} & \textbf{DWLS ($r / \rho$)} & \textbf{NuSVR ($r / \rho$)} & \textbf{DWLS ($r / \rho$)} & \textbf{NuSVR ($r / \rho$)} \\
+\midrule
+Granulocyte & 0.8625 / 0.8770 & 0.8310 / 0.8428 & --- & --- & 0.4959 / 0.5444 & \textbf{0.8075 / 0.7865} \\
+Lymphocyte & \textbf{0.9117 / 0.9246} & 0.8980 / 0.9187 & \textbf{0.9707 / 0.9114} & 0.9573 / 0.9350 & 0.5823 / 0.6917 & \textbf{0.7643} / 0.6406 \\
+Monocyte & 0.5531 / 0.4898 & \textbf{0.7298 / 0.6901} & 0.9360 / 0.8617 & \textbf{0.9474 / 0.9063} & \textbf{0.8562 / 0.7835} & 0.7456 / 0.7173 \\
+B cell & \textbf{0.9365 / 0.9300} & 0.9042 / 0.9186 & \textbf{0.7579 / 0.8072} & 0.7228 / 0.8050 & 0.2750 / 0.5353 & \textbf{0.7151 / 0.7609} \\
+T total & \textbf{0.8699 / 0.8636} & 0.8564 / 0.8581 & \textbf{0.8911 / 0.9072} & 0.8549 / 0.7855 & --- & --- \\
+CD4 T & \textbf{0.6598 / 0.6437} & 0.5715 / 0.5829 & 0.8556 / 0.8899 & \textbf{0.8645} / 0.8462 & 0.1769 / 0.3323 & \textbf{0.6849 / 0.7910} \\
+CD8 T (or CD8/NK in dog) & 0.7381 / 0.7472 & \textbf{0.7633 / 0.7566} & \textbf{0.6572 / 0.6282} & 0.5992 / 0.5008 & 0.7162 / 0.5729 & \textbf{0.8132 / 0.8526} \\
+NK & \textbf{0.6623 / 0.6887} & 0.5690 / 0.6020 & 0.8183 / 0.8750 & \textbf{0.8484} / 0.7779 & --- & --- \\
+DC & $-0.0830 / -0.0425$ & 0.1720 / 0.1816 & 0.1991 / 0.1257 & 0.1897 / 0.1800 & $-0.0274 / -0.1639$ & \textbf{0.4427 / 0.6812} \\
+\midrule
+Pooled lineages ($r$ / $\rho$) & --- & --- & \textbf{0.7875 / 0.7087} & 0.7774 / 0.6982 & 0.8150 / 0.5426 & \textbf{0.8410 / 0.6850} \\
+Wall-clock runtime (s) & \textbf{8.46} & 97.59 & \textbf{1.85} & 24.83 & \textbf{0.85} & 9.00 \\
+Solver warnings & 0 & 0 & 0 & 0 & 1 & 1 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Operational Diagnostics: Cross-Species Calibration, Avian Guard, and Inflamed PBMC Routing}
+\label{sec:diagnostics}
+
+Systematic stress-testing across all internal and external cohorts surfaced two actionable operational diagnostics illustrated in \Cref{fig:diag}:
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{assets/fig4_cross_species_cbc_and_diagnostics.png}
+  \caption{\textbf{Multi-species granulocyte calibration, external developmental hematology, and operational diagnostic stress tests.}
+  \textbf{a}, Estimated granulocyte fractions (mean $\pm$ SD, \%) vs.\ clinical CBC reference intervals (green bands) across eight internal human, dog, swine, and horse cohorts ($n = 266$ samples) for \texttt{v0.8.0 DWLS} and \texttt{NuSVR}.
+  \textbf{b}, Developmental shift (Adult $n = 16$ minus 0--5y $n = 10$ uninfected whole blood, percentage points) in external GSE231409: \texttt{v0.8.0 DWLS} ($+27$\,pp Granulocyte, $-28$\,pp Lymphocyte) and \texttt{NuSVR} ($+35$\,pp, $-38$\,pp) capture the physiological pediatric-to-adult crossover that CIBERSORTx LM22 compresses ($+9$\,pp, $-17$\,pp).
+  \textbf{c}, Sensitivity and ablation diagnostics on external inflamed COVID-19 PBMCs (GSE157859, $n = 38$): 6-mammal \texttt{tissue="pbmc"} achieves 95\% individual-sample lymphocyte coverage (78.4\% mean), whereas \texttt{tissue="auto"} absorbs 15.0\% low-density granulocyte signal (71\% coverage) and including the avian chicken reference leaks nucleated \texttt{Thrombocyte} signal into mammalian PBMCs (58.6\% mean, 37\% coverage).}
+  \label{fig:diag}
+\end{figure}
+
+First, \textbf{clade-aware avian exclusion is essential when deconvolving mammalian samples.} Although \texttt{chicken} receives very small evolutionary weight on mammalian targets ($\tau = 45$ Mya, bird--mammal divergence $\sim$319 Mya \citep{kumar2022}), avian blood contains nucleated \texttt{Thrombocyte}s assigned a small mRNA scaling factor ($c_k = 0.2$). When \texttt{chicken} was included in an all-7-species ablation on platelet-contaminated mammalian PBMCs (GSE157859), avian \texttt{Thrombocyte} absorbed platelet-associated transcripts, dragging \texttt{DWLS} lymphocyte proportions from $78.41\%$ down to $58.63\%$ and collapsing per-sample in-reference coverage from 94.7\% to 36.8\% (\Cref{fig:diag}c). Restricting mammalian deconvolution to the 6-mammal reference panel completely eliminated this leakage.
+
+Second, \textbf{inflamed PBMCs require explicit \texttt{tissue="pbmc"} routing.} Acute viral infections such as COVID-19 mobilize low-density granulocytes (LDGs) that co-purify in the Ficoll mononuclear layer and express high levels of \textit{S100A8}, \textit{S100A9}, and \textit{S100A12}. Under \texttt{tissue="auto"}, these transcripts trigger the conserved granulocyte gate, causing \texttt{phylodeconv} to assign $15.01 \pm 10.53\%$ (\texttt{DWLS}) and $11.92 \pm 9.05\%$ (\texttt{NuSVR}) granulocytes on GSE157859 (\Cref{fig:diag}c). Specifying \texttt{tissue="pbmc"} explicitly enforces zero granulocyte assignment and restores 3/3 in-reference accuracy with 94.7\% per-sample lymphocyte and monocyte coverage.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\texttt{phylodeconv} v0.8.0 addresses a long-standing divide in computational immunology: mature deconvolution pipelines such as CIBERSORTx \citep{newman2019}, \texttt{omnideconv} \citep{dietrich2026}, and OmicVerse \citep{zeng2024} provide strong human-centric or broad single-cell analysis tooling, yet leave whole-blood clinical hematology calibration and non-murine vertebrate cohorts underserved. Our independent external evaluation across 255 outside samples demonstrates why explicit mRNA cell-size scaling and curated phylogenetic references matter in practice. On both human PAXgene whole blood (GSE231409) and aged canine whole blood (Canine\_WB\_ZT135292), author-published CIBERSORTx outputs correlated well across samples within lineages but failed clinical CBC reference intervals (0/3 human; 0/3 Merck and 1/3 Cornell canine) because uncorrected mRNA fractions systematically under-report low-RNA neutrophils \citep{monaco2019,lu2025,maden2025}. Even when the canine study authors invested effort building a custom species-specific scRNA-seq reference from GSE225599 \citep{ammons2023}, a hidden genome-annotation artifact (\textit{CD79A} expression across 100\% of T cells) and absent cell-size scaling produced severely biased blood compositions (32.8\% granulocytes, 19.6\% monocytes, 11.9\% DCs). By contrast, off-the-shelf \texttt{phylodeconv} v0.8.0 required zero custom reference building, ran in under 10\,s locally, and satisfied 3/3 clinical hematology bounds in both humans and dogs while preserving strong sample-level concordance ($r = 0.76$--$0.97$) and recovering the true three-fold larger pediatric-to-adult neutrophil crossover.
+
+From a comparative and translational medicine standpoint, extending accurate digital cytometry across eleven vertebrates—including Syrian hamsters, guinea pigs, dogs, swine, cattle, horses, goats, sheep, and chickens—lowers a critical barrier for preclinical research. Because mouse models frequently diverge from human host--pathogen and immuno-oncology trajectories \citep{shifflett2019,nouailles2021,singer2025}, yet veterinary and exotic-model flow cytometry panels remain sparse and longitudinal whole-blood scRNA-seq is prohibitively costly \citep{hartle2024,hatje2024,khan2026}, phylogenetically reconciled bulk RNA-seq deconvolution enables quantitative immune tracking across existing and future preclinical biobanks at a fraction of the cost. Within the broader software ecosystem, \texttt{phylodeconv} is complementary to general single-cell platforms such as OmicVerse \citep{zeng2024} (which excels at human trajectory and single-cell integration) and platform-calibration frameworks like Harp \citep{nozari2025}, whose supervised calibration paradigm we directly adapted in \texttt{calibrate\_reference} to achieve $r = 0.9179$ ($\text{RMSE} = 0.0638$) on archival Illumina BeadChips.
+
+Several transparent boundaries and opportunities for future development merit emphasis:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Automatic clade guard for avian references.} As demonstrated on GSE157859, mixing the avian chicken signature into a mammalian \texttt{PhyloDeconvolver} panel introduces nucleated \texttt{Thrombocyte} leakage on platelet-rich PBMCs. Users should apply the 6-mammal panel for mammalian targets (the standard configuration validated here), and an automatic clade-level exclusion guard is slated as default behavior in v0.8.1.
+  \item \textbf{Tissue routing for severely inflamed PBMCs.} Because low-density granulocytes in acute viral illness express canonical neutrophil transcripts (\textit{S100A8/A9/A12}), users analyzing gradient-isolated PBMCs from acute inflammatory or infectious cohorts should explicitly pass \texttt{tissue="pbmc"} rather than relying on \texttt{tissue="auto"}.
+  \item \textbf{Porcine whole-blood single-cell atlas availability.} Although \texttt{phylodeconv} v0.8.0 achieves 3/3 Merck bounds on porcine whole blood GSE289859 ($28.73\%$ granulocytes) and accurately detects acute PRRSV neutrophilia in GSE75304 ($+22.98$\,pp, $p = 3.12 \times 10^{-5}$), baseline GSE75304 D0 granulocytes ($15.32\%$ \texttt{DWLS}) remain below the 28.5\% Merck floor because only 8/15 conserved granulocyte markers map in that annotation and no matched-platform porcine whole-blood scRNA-seq dataset containing intact neutrophils is yet publicly available. As fixed whole-blood scRNA-seq protocols mature for livestock \citep{hatje2024}, native porcine and equine granulocyte atlases will slot directly into the modular \texttt{SignatureBuilder} pipeline.
+  \item \textbf{Fine-subset transfer limits across platforms and ultra-rare populations.} On zero-shot RNA-seq-to-BeadChip transfer (GSE65133), \texttt{human\_fine17} accurately preserves NK, CD8 T, Monocyte, and naive B cells ($r = 0.75$--$0.88$), but \texttt{CD4\_T\_naive} collapses into \texttt{CD4\_T\_memory}, and ultra-rare \texttt{CD4\_T\_Treg} ($\sim 1\%$ FACS) is attenuated in bulk RNA-seq. Studies targeting naive/memory CD4 T-cell ratios on microarrays or rare regulatory subsets should employ paired \texttt{calibrate\_reference} supervision or interpret fine estimates alongside locked Level-2 parents.
+  \item \textbf{Solver selection guidance.} Across our benchmarks, \texttt{DWLS} is $\sim 12\times$ faster than primal \texttt{NuSVR} (8.46\,s vs.\ 97.59\,s on $n = 197$ samples) and achieves the highest accuracy on human whole blood, human PBMCs, human laboratory mixtures, and swine whole blood; \texttt{NuSVR} offers superior specificity and 3/3 Merck/Cornell calibration on canine whole blood where cross-lineage gene variance is higher.
+  \item \textbf{Direct CIBERSORTx same-cohort licensing constraint.} Because direct local execution of CIBERSORTx requires personal Stanford academic credentials and gated Docker distribution, same-cohort CIBERSORTx runs on our internal cohorts (GSE253782, GSE297720, and veterinary cohorts) were not retrieved; our external outside-data benchmark resolves this cleanly by comparing directly against peer-reviewed, author-published CIBERSORTx outputs across three independent studies ($n = 255$).
+\end{enumerate}
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Multi-Species Baseline Atlas Curation and Orthology Mapping}
+\label{sec:methods_atlas}
+
+Raw count matrices and donor annotations were curated from 12 public GEO scRNA-seq series spanning seven vertebrate species (\Cref{tab:atlas}): \textit{Homo sapiens} (GSE135779 \citep{neharbelaid2020}, GSE220297; 7 donors), \textit{Bos taurus} (GSE166245, GSE338587; 4 donors), \textit{Canis lupus familiaris} (GSE301630, GSE313451; 8 donors), \textit{Mus musculus} (GSE343642, GSE353538; 5 donors), \textit{Sus scrofa} (GSE164263 \citep{herrerauribe2021}, GSE220297; 4 donors), \textit{Equus caballus} (GSE148416 \citep{patel2021}; 7 donors), and \textit{Gallus gallus} (GSE220071, GSE224329; 4 donors). All 39 included donors represented healthy or SPF baselines; 13 additional donors were excluded after uniform QC auditing (including 7 GSE225599 canine donors due to the CanFam3.1 \textit{CD79A} T-cell annotation artifact). Cells were filtered for standard library complexity and mitochondrial bounds (278,927 of 297,410 raw cells retained; 93.79\%) and harmonized to canonical circulating immune ontologies (230,986 annotated cells).
+
+For cross-species interoperability, \texttt{OrthologMapper} projects Ensembl gene IDs, NCBI Entrez IDs, and species-native symbols across 11 supported vertebrates (\texttt{human}, \texttt{cattle}, \texttt{swine}, \texttt{goat}, \texttt{sheep}, \texttt{mouse}, \texttt{hamster}, \texttt{guinea\_pig}, \texttt{horse}, \texttt{dog}, and \texttt{chicken}) into a strict 1:1 human HGNC ortholog namespace, discarding ambiguous many-to-many paralogs to prevent spurious cross-lineage expression inflation. Pairwise evolutionary divergence times ($d_{t,s}$, in million years ago [Mya]) are sourced from TimeTree 5 \citep{kumar2022}.
+
+\subsection{Signature Matrix Construction and Conditioning}
+\label{sec:methods_sig}
+
+For each species and namespace (native and 1:1 ortholog), \texttt{SignatureBuilder} aggregates donor-level CPM-normalized pseudobulk profiles per immune lineage, computes across-donor expression variance matrices (supporting MuSiC weighting), and selects top lineage-specific markers ($G^*$ genes per cell type) minimizing column-normalized matrix condition number $\kappa_{\text{norm}}(S) = \kappa(\hat{S})$, where $\hat{S}_{\cdot,k} = S_{\cdot,k} / \|S_{\cdot,k}\|_2$. This yields compact, well-conditioned matrices ranging from $180 \times 6$ (\texttt{chicken}, $\kappa_{\text{norm}} = 4.65$) to $420 \times 7$ (\texttt{dog} ortholog, $\kappa_{\text{norm}} = 2.28$) and $210 \times 7$ (\texttt{human}, $\kappa_{\text{norm}} = 9.97$), plus a 5-lineage core \texttt{pan\_mammal} matrix ($150 \times 5$, $\kappa_{\text{norm}} = 1.83$; \Cref{tab:atlas}). The 17-subset human signature (\texttt{human\_fine17}, $713 \times 17$, $\kappa_{\text{norm}} = 16.76$) was built strictly from the 110 FACS-sorted leukocyte RNA-seq samples of GSE107011 \citep{monaco2019}, keeping all 13 bulk PBMC samples strictly held out.
+
+\subsection{Negative-Binomial Variance-Weighted Solvers and Global Z-Score Algebra}
+\label{sec:methods_solvers}
+
+Let $\mathbf{y} \in \mathbb{R}_{\ge 0}^{G}$ denote a bulk CPM expression vector over $G$ signature genes shared with signature matrix $S \in \mathbb{R}_{\ge 0}^{G \times K}$ across $K$ immune lineages. Because bulk RNA-seq noise scales super-linearly with mean expression \citep{gustafsson2020}, \texttt{phylodeconv} applies Negative-Binomial (NB) variance gene weights:
+\begin{equation}
+  w_g = \left(\bar{S}_g + c\right)^{-\gamma}, \qquad c = \operatorname{median}_{g'}(\bar{S}_{g'}) + 1.0, \quad \gamma = 0.75,
+\end{equation}
+where $\bar{S}_g = \frac{1}{K}\sum_{k=1}^{K} S_{g,k}$, forming weighted expressions $\tilde{y}_g = \sqrt{w_g}\, y_g$ and $\tilde{S}_{g,k} = \sqrt{w_g}\, S_{g,k}$.
+
+Standard per-gene or independent column standardization breaks the linear mixture law $\mathbf{y} = S\mathbf{f}$. To preserve exact non-negative linear superposition while standardizing numerical scale for $\nu$-SVR, \texttt{phylodeconv} employs a global scalar z-score transform using scalar means and standard deviations $(\mu_S, \sigma_S)$ across all entries of $\tilde{S}$ and $(\mu_y, \sigma_y)$ across $\tilde{\mathbf{y}}$:
+\begin{equation}
+  \tilde{y}_g^{\text{std}} = \frac{\tilde{y}_g - \mu_y}{\sigma_y} = \sum_{k=1}^{K} \tilde{S}_{g,k}^{\text{std}} \left(\frac{\sigma_S}{\sigma_y} f_k\right) + \frac{\mu_S \sum_{k=1}^{K} f_k - \mu_y}{\sigma_y},
+\end{equation}
+where $\tilde{S}_{g,k}^{\text{std}} = (\tilde{S}_{g,k} - \mu_S)/\sigma_S$. Thus, linear regression weights $\beta_k = (\sigma_S / \sigma_y) f_k$ remain strictly proportional to true mRNA fractions $f_k$ with a single intercept term.
+
+Four solvers are implemented:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Primal linear $\nu$-SVR (\texttt{NuSVRDeconvolver}, \texttt{backend="primal"}).} Solves the linear $\nu$-SVR primal objective over $\nu \in \{0.25, 0.50, 0.75\}$ ($C = 1.0$) via two-stage smooth-hinge L-BFGS-B optimization ($\delta \in \{5\times 10^{-3}, 10^{-4}\}$), selecting the $\nu$ minimizing weighted linear-space RMSE, clamping negative weights to zero, and normalizing. Primal optimization scales linearly in $G$ and eliminates LIBSVM dual convergence warnings.
+  \item \textbf{Fast 6-point DWLS (\texttt{DWLSDeconvolver}).} Implements iteratively reweighted Dampened Weighted Least Squares \citep{tsoucas2019} with a fast 6-point damping constant search minimizing condition-adjusted cross-validation variance, providing $\sim 12\times$ speedup over primal $\nu$-SVR.
+  \item \textbf{MuSiC (\texttt{MuSiCDeconvolver}).} Weights genes inversely by empirical cross-donor scRNA-seq expression variance stored alongside each signature \citep{wang2019}.
+  \item \textbf{NNLS (\texttt{NNLSDeconvolver}).} Fast NB-weighted non-negative least squares baseline.
+\end{enumerate}
+
+\subsection{Leukocyte Cell-Size Calibration, Conserved $q_{75}$ Granulocyte Gate, and Selective Spike Capping}
+\label{sec:methods_calib}
+
+Raw solver estimates $\hat{\mathbf{f}}$ represent mRNA abundance fractions. To recover physiological cell-count fractions $\hat{\mathbf{p}}$, \texttt{phylodeconv} applies explicit leukocyte mRNA cell-size scaling \citep{monaco2019,lu2025,maden2025}:
+\begin{equation}
+  \hat{p}_k = \frac{\hat{f}_k / c_k}{\sum_{j=1}^{K} \hat{f}_j / c_j},
+\end{equation}
+using \texttt{DEFAULT\_LEUKOCYTE\_CELL\_SIZE\_FACTORS}: $c_k = 0.3$ for \texttt{Granulocyte}, \texttt{Neutrophil}, and \texttt{Basophil}; $c_k = 1.5$ for \texttt{Monocyte} (classical and non-classical) and \texttt{DC} (\texttt{mDC}, \texttt{pDC}); $c_k = 1.0$ for all lymphocyte and plasma subsets (\texttt{B\_cell}, \texttt{CD4\_T}, \texttt{CD8\_T}, \texttt{gd\_T}, \texttt{MAIT}, \texttt{NK}, \texttt{Plasma}, \texttt{Plasmablast}); and $c_k = 0.2$ for avian \texttt{Thrombocyte}.
+
+To distinguish whole blood from granulocyte-depleted PBMCs automatically without tuning on external cohorts, \texttt{compute\_granulocyte\_gate} computes the 75th percentile ($q_{75}$) of $\log_2(\text{CPM} + 1)$ expression across 15 evolutionarily conserved granulocyte markers (\textit{CCR1}, \textit{CD24}, \textit{CRISPLD2}, \textit{CSF1}, \textit{CSF3R}, \textit{CXCR2}, \textit{DHRS9}, \textit{DMXL2}, \textit{IL1RN}, \textit{LRG1}, \textit{MGAM}, \textit{S100A8}, \textit{S100A9}, \textit{SAG}, and \textit{SLC7A11}). Gate bounds were calibrated exclusively on built-in \texttt{mouse}, \texttt{dog}, and \texttt{cattle} signatures (non-granulocyte mean $q_{75} = 4.096$, 5\%-granulocyte synthetic mixture mean $q_{75} = 6.901$, midpoint $\text{LO} = 5.498$, $\text{HI} = 6.901$, floor $= 0.05$), mapping each sample smoothly onto $[0, 1]$. Using $q_{75}$ rather than the median retains sensitivity even when only 8 of 15 orthologs map in non-model genomes (such as porcine GSE75304). When whole blood is detected ($\text{median}(\text{gate}) > 0.25$), \texttt{signature\_spike\_cap\_q="auto\_cross\_species"} caps extreme single-gene outliers at the 95th percentile ($q = 0.95$) exclusively on borrowed cross-species references (\texttt{sp != target\_species}), preventing single high-count genes from dominating cross-species granulocyte/myeloid splits while leaving PBMC estimation untouched.
+
+\subsection{Phylogenetic Reconciliation and Calibrated Fit Guard}
+\label{sec:methods_phylo}
+
+Given a target species $t$ and a reference panel $\mathcal{R}$ (6 mammals for mammalian targets; adding chicken for avian targets), \texttt{PhyloDeconvolver} deconvolves the ortholog-mapped bulk matrix against each reference $s \in \mathcal{R}$, records its sample-level log-space reconstruction correlation $r_s = \text{corr}\bigl(\log_{1p}(\mathbf{y}), \log_{1p}(S^{(s)}\hat{\mathbf{f}}^{(s)})\bigr)$, and reconciles per-species estimates using exponentially decayed evolutionary weights modulated by empirical fit quality:
+\begin{equation}
+  \omega_s \propto \exp\!\left(-\frac{d_{t,s} - \min_{s' \in \mathcal{R}} d_{t,s'}}{\tau}\right) \max(r_s, 0.05)^{\beta}, \qquad \tau = 45.0\;\text{Mya}, \quad \beta = 1.0.
+\end{equation}
+When a target species' native reference lacks \texttt{Granulocyte} (human, swine, horse), hierarchical conditional borrowing transfers the granulocyte-vs.-myeloid split from granulocyte-bearing phylogenetic neighbors (dog, mouse, cattle) weighted by the per-sample $q_{75}$ gate (or forced to 0 under \texttt{tissue="pbmc"}). To guard against out-of-domain tissues or corrupted gene mappings before any batch adjustment (preventing ComBat circularity), every signature carries a calibrated \texttt{log1p\_r} fit guard generated from 400 permuted/non-immune null profiles and 150 Dirichlet mixtures (generic defaults \texttt{fit\_r\_min} $= 0.25$, \texttt{coverage\_min} $= 0.50$). Downstream group comparisons support centered log-ratio (CLR) and additive log-ratio (ALR) compositional transformations with pseudocount $\epsilon = 10^{-4}$ \citep{aitchison1982}.
+
+\subsection{Opt-In Modular v0.8.0 Extensions}
+\label{sec:methods_ext}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{TME unknown fraction (\texttt{tme\_mode=True}).} Estimates total immune purity $\alpha \in [0, 1]$ by fitting $\mathbf{y}_{\mathcal{M}} \approx \alpha (S_{\mathcal{M}}\hat{\mathbf{f}})$ via asymmetric-robust Huber iteratively reweighted least squares (IRLS) restricted to 57 curated leukocyte-exclusive genes $\mathcal{M}$ (\texttt{human\_tme\_markers.json}) that lack solid-tumor parenchymal expression \citep{tirosh2016,finotello2019}, reporting $\text{Unknown} = 1 - \alpha$ and rescaling immune lineages to sum to $\alpha$.
+  \item \textbf{Parent-constrained fine resolution (\texttt{refine\_to\_fine\_resolution}).} Deconvolves bulk profiles against \texttt{human\_fine17} ($713 \times 17$) and projects child estimates onto the exact simplex of each locked Level-2 parent lineage (\texttt{B\_cell}, \texttt{CD4\_T}, \texttt{CD8\_T}, \texttt{gd\_T}, \texttt{NK}, \texttt{Monocyte}, \texttt{DC}, \texttt{Granulocyte}), guaranteeing zero parent-lineage drift.
+  \item \textbf{Microarray auto-detection and Harp-style calibration.} \texttt{detect\_platform} inspects dynamic range, integer sparsity, and quantile skewness to distinguish log$_2$ microarrays from linear RNA-seq counts/TPM, exponentiating log$_2$ probes to linear intensity before applying raw-mRNA-space B-mode ComBat (\texttt{BatchCorrector}). When paired bulk and ground-truth training samples exist, \texttt{calibrate\_reference} adapts Harp's multiplicative gene-wise scaling \citep{nozari2025} under strict out-of-fold cross-validation.
+  \item \textbf{Cell-type expression purification and DE (\texttt{phylodeconv.purify}).} Given bulk matrix $Y \in \mathbb{R}^{G \times N}$ and estimated cell proportions $P \in \mathbb{R}^{N \times K}$, \texttt{compute\_collinearity\_diagnostics} evaluates intercept-free simplex VIFs and condition number $\kappa(P)$ before fitting group-level NNLS, $L_2$-regularized ridge regression, or Empirical Bayes shrinkage (\texttt{eb\_shrink}) toward reference priors \citep{lin2023,zhang2018dectp}, followed by moderated $t$-tests with Benjamini--Hochberg FDR control (\texttt{test\_celltype\_de}).
+\end{itemize}
+
+\subsection{Benchmarking Protocol, Clinical Reference Intervals, and Statistical Analysis}
+\label{sec:methods_bench}
+
+Internal development cohorts comprised GSE253782 (human WB, $n = 73$ total / $n = 20$ PRE \citep{oconnell2024}), GSE107572 (human PBMC, $n = 9$ \citep{finotello2019}), GSE297720 (human laboratory mixtures, $n = 14$), GSE342551 (dog WB, $n = 39$: 19 old, 20 young), GSE167201 (dog WB, $n = 4$ Day 0), GSE289859 (swine WB, $n = 12$), GSE75304 (swine WB, $n = 16$ Day 0 + longitudinal PRRSV), GSE158753 (horse PBMC, $n = 39$ / $n = 7$ PRE \citep{tomlinson2021}), GSE65133 (human Illumina HumanHT-12 v4 BeadChip PBMC, $n = 20$ \citep{newman2015}), and GSE107011 (13 held-out human bulk PBMCs \citep{monaco2019}).
+
+External outside-data validation cohorts were strictly excluded from all development and parameter selection: GSE231409 (human PAXgene WB, $n = 197$, excluding 132 nasal swabs; author LM22 B-mode output from \nolinkurl{mskelly7/COVID_RNASeq_Age} \citep{hurst2025}), GSE157859 (human COVID-19 PBMC, $n = 38$; author S-mode output from \nolinkurl{poseidonchan/TAPE} \citep{chen2022}), and Canine\_WB\_ZT135292 (aged dog WB, $n = 20$; author custom-dog GSE225599 S-mode output from \nolinkurl{ZT135292/Comparative-transcriptomic-profiling-of-MSC-NMN-Rapa}). Clinical reference intervals were taken from NCBI StatPearls NBK615342 for human adult whole blood (Granulocyte 46--81\%, Lymphocyte 18--52\%, Monocyte 3--10\%), derived PBMC bounds (Granulocyte 0--5\%, Lymphocyte 64.3--94.5\%, Monocyte 5.5--35.7\%), Merck Veterinary Manual for dog (Granulocyte 58--90\%, Lymphocyte 8--21\%, Monocyte 2--10\%), swine (28.5--59.0\%, 39--62\%, 2--10\%), and horse PBMCs (0--5\%, 77.8--100\%, 0--22.2\%), and Cornell AHDC ADVIA 2120 canine intervals (44.1--84\%, 14--45\%, 2--9\%). Agreement metrics included Pearson $r$, Spearman $\rho$, root mean squared error (RMSE), mean absolute error (MAE), Lin's concordance correlation coefficient (CCC), and two-sided Mann--Whitney $U$ / paired Wilcoxon tests. All unit tests (45/45) and benchmarks were executed in Python 3.12 with deterministic seeds.
+
+\section*{Data and Code Availability}
+\label{sec:availability}
+
+All public single-cell and bulk transcriptomic datasets analyzed in this study are openly available through NCBI GEO under the accessions cited in \Cref{tab:atlas} and \Cref{sec:methods_bench}, and external author-published CIBERSORTx outputs are available in their respective public repositories (\nolinkurl{mskelly7/COVID_RNASeq_Age}, \nolinkurl{poseidonchan/TAPE}, and \nolinkurl{ZT135292/Comparative-transcriptomic-profiling-of-MSC-NMN-Rapa}). The \texttt{phylodeconv} v0.8.0 source code, curated reference signature matrices, donor metadata registry, unit test suite, and benchmark reproduction scripts are packaged in the accompanying \texttt{phylodeconv} repository.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

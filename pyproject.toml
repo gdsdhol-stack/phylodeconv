@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phylodeconv"
+version = "0.8.0"
+description = "Multi-species CIBERSORTx-style immune cell deconvolution built from real vertebrate scRNA-seq PBMC atlases"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    {name = "Gagandeep Singh"},
+    {name = "Co-Scientist Workbench"}
+]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "threadpoolctl>=3.1",
+]
+
+[project.optional-dependencies]
+anndata = ["anndata>=0.10"]
+plot = ["matplotlib>=3.8", "seaborn>=0.13"]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+phylodeconv = "phylodeconv.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+phylodeconv = [
+    "py.typed",
+    "_data/signatures/*.tsv",
+    "_data/signatures/*.csv",
+    "_data/signatures/*.json",
+    "_data/orthologs/*.tsv.gz",
+    "_data/orthologs/*.json",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+

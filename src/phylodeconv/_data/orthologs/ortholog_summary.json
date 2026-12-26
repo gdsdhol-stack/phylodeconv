@@ -1,0 +1,143 @@
+{
+  "cattle": {
+    "total_rows": 22411,
+    "one2one_to_human": 16646,
+    "one2one_with_ensembl": 16331,
+    "one2one_without_ensembl": 315,
+    "native_only": 5765,
+    "native_only_with_ensembl": 5765,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 40,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "chicken": {
+    "total_rows": 16705,
+    "one2one_to_human": 13437,
+    "one2one_with_ensembl": 13029,
+    "one2one_without_ensembl": 408,
+    "native_only": 3268,
+    "native_only_with_ensembl": 3268,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 28,
+    "ambiguous_symbols_excluded_at_load": 1,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "dog": {
+    "total_rows": 21165,
+    "one2one_to_human": 16599,
+    "one2one_with_ensembl": 16179,
+    "one2one_without_ensembl": 420,
+    "native_only": 4566,
+    "native_only_with_ensembl": 4566,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 177,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "goat": {
+    "total_rows": 18650,
+    "one2one_to_human": 16362,
+    "one2one_with_ensembl": 15617,
+    "one2one_without_ensembl": 745,
+    "native_only": 2288,
+    "native_only_with_ensembl": 2288,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 12,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "guinea_pig": {
+    "total_rows": 16305,
+    "one2one_to_human": 16305,
+    "one2one_with_ensembl": 15051,
+    "one2one_without_ensembl": 1254,
+    "native_only": 0,
+    "native_only_with_ensembl": 0,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 5,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "hamster": {
+    "total_rows": 16328,
+    "one2one_to_human": 16328,
+    "one2one_with_ensembl": 14825,
+    "one2one_without_ensembl": 1503,
+    "native_only": 0,
+    "native_only_with_ensembl": 0,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 2,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "horse": {
+    "total_rows": 20485,
+    "one2one_to_human": 16862,
+    "one2one_with_ensembl": 15893,
+    "one2one_without_ensembl": 969,
+    "native_only": 3623,
+    "native_only_with_ensembl": 3623,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 97,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "human": {
+    "total_rows": 44556,
+    "one2one_to_human": 44556,
+    "one2one_with_ensembl": 28284,
+    "one2one_without_ensembl": 16272,
+    "native_only": 0,
+    "native_only_with_ensembl": 0,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 287,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "gene_type_counts": {
+      "protein-coding": 20577,
+      "other": 846,
+      "ncRNA": 22951,
+      "pseudo": 40,
+      "snoRNA": 2,
+      "biological-region": 139,
+      "scRNA": 1
+    },
+    "filtering_note": "Retained protein-coding, other (IG/TCR), ncRNA, and any human gene referenced by non-human 1:1 orthologs; removed unreferenced biological-region, pseudo, rRNA, tRNA, snoRNA, snRNA, and duplicate unknown entries."
+  },
+  "mouse": {
+    "total_rows": 35135,
+    "one2one_to_human": 17094,
+    "one2one_with_ensembl": 16931,
+    "one2one_without_ensembl": 163,
+    "native_only": 18041,
+    "native_only_with_ensembl": 18041,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 4,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "sheep": {
+    "total_rows": 21300,
+    "one2one_to_human": 16553,
+    "one2one_with_ensembl": 16227,
+    "one2one_without_ensembl": 326,
+    "native_only": 4747,
+    "native_only_with_ensembl": 4747,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 30,
+    "ambiguous_symbols_excluded_at_load": 0,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  },
+  "swine": {
+    "total_rows": 21888,
+    "one2one_to_human": 16706,
+    "one2one_with_ensembl": 16470,
+    "one2one_without_ensembl": 236,
+    "native_only": 5182,
+    "native_only_with_ensembl": 5182,
+    "many_to_human": 0,
+    "ambiguous_ensembl_ids_excluded_at_load": 132,
+    "ambiguous_symbols_excluded_at_load": 1,
+    "source": "NCBI_gene_orthologs+MyGene.info+Ensembl_REST"
+  }
+}

@@ -1,0 +1,7 @@
+cohort,n,solver,runtime_s,warnings
+GSE231409_Human_WB,197,dwls,8.46,0
+GSE231409_Human_WB,197,nu-svr,97.59,0
+GSE157859_Human_PBMC,38,dwls,1.85,0
+GSE157859_Human_PBMC,38,nu-svr,24.83,0
+Canine_WB_ZT135292,20,dwls,0.85,1
+Canine_WB_ZT135292,20,nu-svr,9.0,1

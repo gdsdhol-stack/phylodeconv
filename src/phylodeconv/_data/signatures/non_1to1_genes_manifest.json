@@ -1,0 +1,100 @@
+{
+  "cattle": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 13636,
+      "n_mapped_genes": 13271,
+      "n_unique_targets": 13271,
+      "mapped_fraction": 0.9732,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 0,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  },
+  "swine": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 12232,
+      "n_mapped_genes": 11663,
+      "n_unique_targets": 11546,
+      "mapped_fraction": 0.9535,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 0,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  },
+  "mouse": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 23067,
+      "n_mapped_genes": 15358,
+      "n_unique_targets": 15232,
+      "mapped_fraction": 0.6658,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 0,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  },
+  "human": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 19296,
+      "n_mapped_genes": 18949,
+      "n_unique_targets": 18904,
+      "mapped_fraction": 0.982,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 0,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  },
+  "horse": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 19971,
+      "n_mapped_genes": 13482,
+      "n_unique_targets": 13258,
+      "mapped_fraction": 0.6751,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 4,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  },
+  "dog": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 26823,
+      "n_mapped_genes": 14995,
+      "n_unique_targets": 14816,
+      "mapped_fraction": 0.559,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 0,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  },
+  "chicken": {
+    "allow_symbol_match": false,
+    "mapping_stats": {
+      "n_input_genes": 9927,
+      "n_mapped_genes": 9464,
+      "n_unique_targets": 9464,
+      "mapped_fraction": 0.9534,
+      "n_symbol_fallback_total": 0,
+      "n_collapsed_duplicates": 0,
+      "allow_symbol_match": false
+    },
+    "n_non_1to1_in_ortholog_signature": 0,
+    "non_1to1_genes_in_ortholog_signature": {}
+  }
+}

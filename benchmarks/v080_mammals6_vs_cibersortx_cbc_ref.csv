@@ -1,0 +1,61 @@
+cohort,species,tissue,subset,method,ref_source,lineage,n,mean_pct,sd_pct,median_pct,ref_low_pct,ref_high_pct,mean_in_ref,pct_samples_in_ref,delta_from_ref_pp
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,CIBERSORTx_LM22_Bmode,NCBI NBK615342,Granulocyte,15,19.33,6.14,19.11,46.0,81.0,False,0.0,-26.67
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,CIBERSORTx_LM22_Bmode,NCBI NBK615342,Lymphocyte,15,58.72,6.75,60.54,18.0,52.0,False,26.7,6.72
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,CIBERSORTx_LM22_Bmode,NCBI NBK615342,Monocyte,15,17.75,3.76,18.45,3.0,10.0,False,0.0,7.75
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,phylodeconv_v0.8.0_dwls,NCBI NBK615342,Granulocyte,15,65.85,9.64,67.25,46.0,81.0,True,100.0,0.0
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,phylodeconv_v0.8.0_dwls,NCBI NBK615342,Lymphocyte,15,26.85,8.93,26.66,18.0,52.0,True,80.0,0.0
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,phylodeconv_v0.8.0_dwls,NCBI NBK615342,Monocyte,15,6.55,2.16,6.09,3.0,10.0,True,93.3,0.0
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,phylodeconv_v0.8.0_nu-svr,NCBI NBK615342,Granulocyte,15,69.53,12.68,66.94,46.0,81.0,True,73.3,0.0
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,phylodeconv_v0.8.0_nu-svr,NCBI NBK615342,Lymphocyte,15,22.17,12.19,22.68,18.0,52.0,True,53.3,0.0
+GSE231409_Human_WB,human,Whole blood,Healthy_Adult_n15,phylodeconv_v0.8.0_nu-svr,NCBI NBK615342,Monocyte,15,7.81,2.38,7.4,3.0,10.0,True,80.0,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,CIBERSORTx_Smode_TAPE,PBMC / NCBI Human,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,CIBERSORTx_Smode_TAPE,PBMC / NCBI Human,Lymphocyte,38,72.43,10.04,71.83,64.3,94.5,True,84.2,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,CIBERSORTx_Smode_TAPE,PBMC / NCBI Human,Monocyte,38,14.14,9.49,14.06,5.5,35.7,True,76.3,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_dwls_pbmc,PBMC / NCBI Human,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_dwls_pbmc,PBMC / NCBI Human,Lymphocyte,38,78.41,7.84,78.23,64.3,94.5,True,94.7,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_dwls_pbmc,PBMC / NCBI Human,Monocyte,38,18.85,7.59,18.8,5.5,35.7,True,94.7,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_nu-svr_pbmc,PBMC / NCBI Human,Granulocyte,38,0.0,0.0,0.0,0.0,5.0,True,100.0,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_nu-svr_pbmc,PBMC / NCBI Human,Lymphocyte,38,77.61,13.85,78.23,64.3,94.5,True,76.3,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_nu-svr_pbmc,PBMC / NCBI Human,Monocyte,38,21.69,13.67,21.28,5.5,35.7,True,76.3,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_dwls_auto,PBMC / NCBI Human,Granulocyte,38,15.01,10.53,14.27,0.0,5.0,False,18.4,10.01
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_dwls_auto,PBMC / NCBI Human,Lymphocyte,38,68.75,12.98,69.29,64.3,94.5,True,71.1,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_dwls_auto,PBMC / NCBI Human,Monocyte,38,14.08,3.56,14.04,5.5,35.7,True,100.0,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_nu-svr_auto,PBMC / NCBI Human,Granulocyte,38,11.92,9.05,12.43,0.0,5.0,False,26.3,6.92
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_nu-svr_auto,PBMC / NCBI Human,Lymphocyte,38,69.97,15.86,69.51,64.3,94.5,True,68.4,0.0
+GSE157859_Human_PBMC,human,PBMC,All_COVID_PBMC_n38,phylodeconv_v0.8.0_nu-svr_auto,PBMC / NCBI Human,Monocyte,38,17.44,7.72,17.75,5.5,35.7,True,86.8,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,CIBERSORTx_Smode_CustomDog,Merck Vet Manual,Granulocyte,10,36.62,9.49,33.89,58.0,90.0,False,0.0,-21.38
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,CIBERSORTx_Smode_CustomDog,Merck Vet Manual,Lymphocyte,10,34.58,5.86,35.34,8.0,21.0,False,0.0,13.58
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,CIBERSORTx_Smode_CustomDog,Merck Vet Manual,Monocyte,10,18.24,4.64,18.95,2.0,10.0,False,0.0,8.24
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_dwls,Merck Vet Manual,Granulocyte,10,65.06,13.59,62.24,58.0,90.0,True,90.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_dwls,Merck Vet Manual,Lymphocyte,10,25.71,11.65,25.91,8.0,21.0,False,30.0,4.71
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_dwls,Merck Vet Manual,Monocyte,10,7.25,3.06,8.39,2.0,10.0,True,80.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_nu-svr,Merck Vet Manual,Granulocyte,10,79.24,8.03,79.29,58.0,90.0,True,100.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_nu-svr,Merck Vet Manual,Lymphocyte,10,15.71,6.54,15.99,8.0,21.0,True,70.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_nu-svr,Merck Vet Manual,Monocyte,10,4.9,1.79,5.08,2.0,10.0,True,100.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,CIBERSORTx_Smode_CustomDog,Merck Vet Manual,Granulocyte,20,32.84,8.01,31.1,58.0,90.0,False,0.0,-25.16
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,CIBERSORTx_Smode_CustomDog,Merck Vet Manual,Lymphocyte,20,35.65,4.48,36.46,8.0,21.0,False,0.0,14.65
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,CIBERSORTx_Smode_CustomDog,Merck Vet Manual,Monocyte,20,19.58,4.31,19.78,2.0,10.0,False,0.0,9.58
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_dwls,Merck Vet Manual,Granulocyte,20,67.0,10.73,66.01,58.0,90.0,True,90.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_dwls,Merck Vet Manual,Lymphocyte,20,24.09,8.82,23.51,8.0,21.0,False,30.0,3.09
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_dwls,Merck Vet Manual,Monocyte,20,7.27,3.23,6.33,2.0,10.0,True,85.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_nu-svr,Merck Vet Manual,Granulocyte,20,77.99,6.68,78.47,58.0,90.0,True,100.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_nu-svr,Merck Vet Manual,Lymphocyte,20,16.89,5.25,16.81,8.0,21.0,True,75.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_nu-svr,Merck Vet Manual,Monocyte,20,4.72,1.9,4.6,2.0,10.0,True,95.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,CIBERSORTx_Smode_CustomDog,Cornell AHDC,Granulocyte,10,36.62,9.49,33.89,44.1,84.0,False,20.0,-7.48
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,CIBERSORTx_Smode_CustomDog,Cornell AHDC,Lymphocyte,10,34.58,5.86,35.34,14.0,45.0,True,100.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,CIBERSORTx_Smode_CustomDog,Cornell AHDC,Monocyte,10,18.24,4.64,18.95,2.0,9.0,False,0.0,9.24
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_dwls,Cornell AHDC,Granulocyte,10,65.06,13.59,62.24,44.1,84.0,True,90.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_dwls,Cornell AHDC,Lymphocyte,10,25.71,11.65,25.91,14.0,45.0,True,80.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_dwls,Cornell AHDC,Monocyte,10,7.25,3.06,8.39,2.0,9.0,True,60.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_nu-svr,Cornell AHDC,Granulocyte,10,79.24,8.03,79.29,44.1,84.0,True,70.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_nu-svr,Cornell AHDC,Lymphocyte,10,15.71,6.54,15.99,14.0,45.0,True,60.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,Pre_Baseline_n10,phylodeconv_v0.8.0_nu-svr,Cornell AHDC,Monocyte,10,4.9,1.79,5.08,2.0,9.0,True,100.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,CIBERSORTx_Smode_CustomDog,Cornell AHDC,Granulocyte,20,32.84,8.01,31.1,44.1,84.0,False,10.0,-11.26
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,CIBERSORTx_Smode_CustomDog,Cornell AHDC,Lymphocyte,20,35.65,4.48,36.46,14.0,45.0,True,100.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,CIBERSORTx_Smode_CustomDog,Cornell AHDC,Monocyte,20,19.58,4.31,19.78,2.0,9.0,False,0.0,10.58
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_dwls,Cornell AHDC,Granulocyte,20,67.0,10.73,66.01,44.1,84.0,True,95.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_dwls,Cornell AHDC,Lymphocyte,20,24.09,8.82,23.51,14.0,45.0,True,90.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_dwls,Cornell AHDC,Monocyte,20,7.27,3.23,6.33,2.0,9.0,True,75.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_nu-svr,Cornell AHDC,Granulocyte,20,77.99,6.68,78.47,44.1,84.0,True,80.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_nu-svr,Cornell AHDC,Lymphocyte,20,16.89,5.25,16.81,14.0,45.0,True,75.0,0.0
+Canine_WB_ZT135292,dog,Whole blood,All_Samples_n20,phylodeconv_v0.8.0_nu-svr,Cornell AHDC,Monocyte,20,4.72,1.9,4.6,2.0,9.0,True,95.0,0.0

@@ -1,0 +1,53 @@
+species,donor_id,geo_series,geo_sample,status,condition,sex,age,breed_or_strain,tissue,platform,raw_cells,post_qc_cells,annotated_immune_cells,notes
+cattle,cattle_GSM5066754_CO,GSE166245,GSM5066754,included,healthy_control,not_reported,2 years old,Holstein,PBMC,10x_v3,8490,8302,8095,Sole 10x bovine donor contributing Granulocyte (n=155).
+cattle,cattle_PFTN0205,GSE338587,GSM9877861,included,pair_fed_thermoneutral_control,not_reported,not_reported,not_reported,peripheral blood,DNBelab_C4,10552,10446,8303,DNBelab C4 lacks neutrophils.
+cattle,cattle_PFTN0305,GSE338587,GSM9877863,included,pair_fed_thermoneutral_control,not_reported,not_reported,not_reported,peripheral blood,DNBelab_C4,10859,10750,8171,DNBelab C4 lacks neutrophils.
+cattle,cattle_PFTN0350,GSE338587,GSM9877859,included,pair_fed_thermoneutral_control,not_reported,not_reported,not_reported,peripheral blood,DNBelab_C4,17076,16994,16239,DNBelab C4 lacks neutrophils.
+swine,swine_GSM5005383,GSE164263,GSM5005383,included,pbs_tbs_control,not_reported,post natal month 12,Gottingen,blood,10x_v3,9263,7748,6539,Gottingen minipig TBS-injected control.
+swine,swine_GSM5005384,GSE164263,GSM5005384,included,pbs_tbs_control,not_reported,post natal month 12,Gottingen,blood,10x_v3,9404,7192,4475,Gottingen minipig TBS-injected control.
+swine,swine_GSM6797942,GSE220297,GSM6797942,included,healthy,not_reported,6m,not_reported,blood,10x_v3,9721,7399,5950,6-month healthy pig PBMC.
+swine,swine_GSM6797943,GSE220297,GSM6797943,included,healthy,not_reported,6m,not_reported,blood,10x_v3,10979,9196,7530,6-month healthy pig PBMC.
+mouse,mouse_GSM9959047,GSE343642,GSM9959047,included,control,not_reported,not_reported,not_reported,peripheral blood,10x_v3,8938,6793,5397,Peripheral blood immune cells control replicate 1.
+mouse,mouse_GSM9959048,GSE343642,GSM9959048,included,control,not_reported,not_reported,not_reported,peripheral blood,10x_v3,9811,7832,5926,Peripheral blood immune cells control replicate 2.
+mouse,mouse_GSM10178093,GSE353538,GSM10178093,included,spf_healthy,not_reported,not_reported,not_reported,peripheral blood from mice,10x_v3,7325,6785,5780,SPF mouse peripheral blood.
+mouse,mouse_GSM10178094,GSE353538,GSM10178094,included,spf_healthy,not_reported,not_reported,not_reported,peripheral blood from mice,10x_v3,7319,6751,5980,SPF mouse peripheral blood.
+mouse,mouse_GSM10178095,GSE353538,GSM10178095,included,spf_healthy,not_reported,not_reported,not_reported,peripheral blood from mice,10x_v3,7315,6921,6242,SPF mouse peripheral blood.
+human,human_GSM4029940_aHD1,GSE135779,GSM4029940,included,healthy_adult_control,not_reported,39,not_reported,Adult Healthy Donor 1,10x_v2,7221,7188,7164,Adult healthy donor control from SLE study.
+human,human_GSM4029942_aHD3,GSE135779,GSM4029942,included,healthy_adult_control,not_reported,50,not_reported,Adult Healthy Donor 3,10x_v2,7206,7181,7158,Adult healthy donor control from SLE study.
+human,human_GSM4029947_aHD4,GSE135779,GSM4029947,included,healthy_adult_control,not_reported,36,not_reported,Adult Healthy Donor 4,10x_v2,6666,6615,6598,Adult healthy donor control from SLE study.
+human,human_GSM4029948_aHD5,GSE135779,GSM4029948,included,healthy_adult_control,not_reported,46,not_reported,Adult Healthy Donor 5,10x_v2,8228,8119,8075,Adult healthy donor control from SLE study.
+human,human_GSM4029949_aHD6,GSE135779,GSM4029949,included,healthy_adult_control,not_reported,47,not_reported,Adult Healthy Donor 6,10x_v2,12297,12254,12209,Adult healthy donor control from SLE study.
+human,human_GSM6797944_hpbmc1,GSE220297,GSM6797944,included,healthy_adult,not_reported,25y,not_reported,blood,10x_v3,9768,9455,9378,25y healthy human PBMC.
+human,human_GSM6797945_hpbmc2,GSE220297,GSM6797945,included,healthy_adult,not_reported,25y,not_reported,blood,10x_v3,14371,13885,13426,25y healthy human PBMC.
+horse,horse_GSM4468651_BEN,GSE148416,GSM4468651,included,healthy,Male,6,Warmblood,Peripheral blood mononuclear cells,10x_v2_ESAT,5170,4983,4366,Single equine GEO series; ESAT counts.
+horse,horse_GSM4468652_BOUNCE,GSE148416,GSM4468652,included,healthy,Female,8,Thoroughbred,Peripheral blood mononuclear cells,10x_v2_ESAT,6250,6061,2750,Single equine GEO series; ESAT counts.
+horse,horse_GSM4468653_IDO,GSE148416,GSM4468653,included,healthy,Male,7,Warmblood,Peripheral blood mononuclear cells,10x_v2_ESAT,7938,6480,5638,Single equine GEO series; ESAT counts.
+horse,horse_GSM4468654_JJ,GSE148416,GSM4468654,included,healthy,Male,8,Thoroughbred,Peripheral blood mononuclear cells,10x_v2_ESAT,5263,5106,2571,Single equine GEO series; ESAT counts.
+horse,horse_GSM4468655_MEMPHIS,GSE148416,GSM4468655,included,healthy,Male,8,Thoroughbred,Peripheral blood mononuclear cells,10x_v2_ESAT,4809,4655,1698,Single equine GEO series; ESAT counts.
+horse,horse_GSM4468656_ROANIE,GSE148416,GSM4468656,included,healthy,Female,9,Quarter horse,Peripheral blood mononuclear cells,10x_v2_ESAT,5740,5555,2977,Single equine GEO series; ESAT counts.
+horse,horse_GSM4468657_STARDUST,GSE148416,GSM4468657,included,healthy,Female,10,Warmblood,Peripheral blood mononuclear cells,10x_v2_ESAT,4752,4512,2339,Single equine GEO series; ESAT counts.
+dog,dog_GSM9086671_H1,GSE301630,GSM9086671,included,healthy,not_reported,not_reported,Wild type,"Blood, PBMC",10x_v2_or_v3,7697,7620,5319,Canine CD4+ neutrophils verified.
+dog,dog_GSM9086672_H2,GSE301630,GSM9086672,included,healthy,not_reported,not_reported,Wild type,"Blood, PBMC",10x_v2_or_v3,2877,2848,2119,Canine CD4+ neutrophils verified.
+dog,dog_GSM9086673_H3,GSE301630,GSM9086673,included,healthy,not_reported,not_reported,Wild type,"Blood, PBMC",10x_v2_or_v3,5670,5643,4383,Canine CD4+ neutrophils verified.
+dog,dog_GSM9086674_H4,GSE301630,GSM9086674,included,healthy,not_reported,not_reported,Wild type,"Blood, PBMC",10x_v2_or_v3,2717,2689,2043,Canine CD4+ neutrophils verified.
+dog,dog_GSM9086675_H5,GSE301630,GSM9086675,included,healthy,not_reported,not_reported,Wild type,"Blood, PBMC",10x_v2_or_v3,6393,6370,4683,Canine CD4+ neutrophils verified.
+dog,dog_GSM9086676_H6,GSE301630,GSM9086676,included,healthy,not_reported,not_reported,Wild type,"Blood, PBMC",10x_v2_or_v3,4858,4809,3374,Canine CD4+ neutrophils verified.
+dog,dog_GSM9368228_HC,GSE313451,GSM9368228,included,non_leishmania_control,M,4,not_reported,PBMC,10x_cf6,4697,4525,2203,Second independent canine study (pb_r=0.9447 vs GSE301630); CD4+ neutrophils verified.
+dog,dog_GSM9368229_H3,GSE313451,GSM9368229,included,non_leishmania_control,F,3,not_reported,PBMC,10x_cf6,8093,7958,5757,Second independent canine study (pb_r=0.9447 vs GSE301630); CD4+ neutrophils verified.
+chicken,chicken_GSM6784607_Mock,GSE220071,GSM6784607,included,unstimulated_mock_day0,male,35 days,not_reported,blood,10x_v3,9635,9265,8651,SPF male day-0 Mock; elevated basal ISGs mitigated via exclude_isgs=True.
+chicken,chicken_GSE224329_S1,GSE224329,GSM7019503,included,healthy_unstimulated,not_reported,24 week,Bovans Robust,Blood,10x_v3,4452,4452,4262,Bovans Robust biological replicate 1.
+chicken,chicken_GSE224329_S2,GSE224329,GSM7019504,included,healthy_unstimulated,not_reported,24 week,Bovans Robust,Blood,10x_v3,2697,2697,2551,Bovans Robust biological replicate 2.
+chicken,chicken_GSE224329_S3,GSE224329,GSM7019505,included,healthy_unstimulated,not_reported,24 week,Bovans Robust,Blood,10x_v3,4893,4893,4667,Bovans Robust biological replicate 3.
+chicken,chicken_GSE224329_S4,GSE224329,GSM7019506,excluded,healthy_unstimulated,not_reported,24 week,Bovans Robust,Blood,10x_v3,0,0,0,"Excluded: technical duplicate of S3 (4,890/4,893 shared 10x barcodes, pseudobulk r=0.999991)."
+chicken,chicken_GSM6862096_In4,GSE220071,GSM6862096,excluded,4d_post_inactivated_IBV_vaccine,male,35 days,not_reported,blood,10x_v3,0,0,0,"Excluded: post-vaccination stimulated state (present in v0.3.0, dropped in v0.4.0)."
+chicken,chicken_GSM6862097_Live4,GSE220071,GSM6862097,excluded,4d_post_live_IBV_vaccine,male,35 days,not_reported,blood,10x_v3,0,0,0,"Excluded: post-vaccination stimulated state (present in v0.3.0, dropped in v0.4.0)."
+cattle,cattle_GSE225962_C,GSE225962,GSM7061075,excluded,no_LPS_control,female,2 years,Holstein,Whole blood,10x_v3,0,0,0,"Excluded: exact duplicate matrix of GSE166245 GSM5066754_CO (bc_ov=1.0000, pb_r=1.00000)."
+cattle,cattle_GSE218065_ctrl,GSE218065,GSM6734048,excluded,control,not_reported,not_reported,not_reported,blood,10x_v3_raw,0,0,0,"Excluded: 1,154 cells, lacks neutrophils (0% CSF3R/CXCR2), strong batch separation."
+horse,horse_GSE167260_s1,GSE167260,GSM5100473,excluded,pre_infection_reanalysis,not_reported,not_reported,not_reported,PBMC,10x_v2_ESAT,0,0,0,Excluded: GEO explicitly labels as reanalysis of GSE148416 s1 (not an independent donor).
+dog,dog_GSE225599_H1,GSE225599,GSM7050908,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."
+dog,dog_GSE225599_H2,GSE225599,GSM7050909,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."
+dog,dog_GSE225599_H3,GSE225599,GSM7050910,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."
+dog,dog_GSE225599_H4,GSE225599,GSM7050911,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."
+dog,dog_GSE225599_H5,GSE225599,GSM7050912,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."
+dog,dog_GSE225599_H6,GSE225599,GSM7050913,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."
+dog,dog_GSE225599_H7,GSE225599,GSM7050914,excluded,healthy,not_reported,not_reported,Wt,PBMC,10x_v3_CanFam3.1,0,0,0,"Excluded: CanFam3.1 annotation artifact (CD79A=6,652 vs 296/123 CPM across 100% of T cells; MYO7A/RTL5/RPL32 100x-5000x inflated)."

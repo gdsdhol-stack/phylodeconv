@@ -1,0 +1,9 @@
+config,solver,spike_cap,n_cohorts,n_samples,runtime_s,convergence_warnings
+v080_default,nu-svr,auto_cross_species,8,266,262.24,0
+v080_default,dwls,auto_cross_species,8,266,21.42,0
+v080_default,music,auto_cross_species,8,266,17.98,0
+v080_default,nnls,auto_cross_species,8,266,7.98,0
+v080_nocap,nu-svr,None,8,266,265.27,0
+v080_nocap,dwls,None,8,266,20.27,0
+v080_cap95_all,nu-svr,0.95,8,266,211.33,0
+v080_cap95_all,dwls,0.95,8,266,17.64,0
